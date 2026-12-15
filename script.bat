@@ -12,6 +12,7 @@ set "LUA_FILTER=%SCRIPT_DIR%\filter.lua"
 set "REF_SCRIPT=%SCRIPT_DIR%\reference_format.py"
 set "POST_SCRIPT=%SCRIPT_DIR%\postprocess.py"
 set "UPDATE_REF=0"
+set "FORMAT=default"
 
 :parse_args
 if "%~1"=="" goto :args_done
@@ -97,6 +98,16 @@ if /I "%~1"=="--filter" (
     exit /b 1
   )
   set "LUA_FILTER=%~2"
+  shift
+  shift
+  goto :parse_args
+)
+if /I "%~1"=="--format" (
+  if "%~2"=="" (
+    echo Error: Missing value for %~1 >&2
+    exit /b 1
+  )
+  set "FORMAT=%~2"
   shift
   shift
   goto :parse_args
@@ -220,7 +231,9 @@ rem ------------------------------------------------------------------
 set "TMP_REF=%TEMP%\md_to_penda_ref_%RANDOM%_%RANDOM%.docx"
 
 echo [1/3] Patching reference styles...
-%PYTHON_CMD% "%REF_SCRIPT%" "%REF_DOC%" "%TMP_REF%"
+set "REF_FLAG="
+if /I "%FORMAT%"=="bab" set "REF_FLAG=--bab"
+%PYTHON_CMD% "%REF_SCRIPT%" %REF_FLAG% "%REF_DOC%" "%TMP_REF%"
 if errorlevel 1 goto :fail
 
 if "%UPDATE_REF%"=="1" (
@@ -235,7 +248,7 @@ if not errorlevel 1 set "HIGHLIGHT_FLAG=--syntax-highlighting=none"
 set "RESOURCE_PATH=%INPUT_DIR%;%SCRIPT_DIR%;%SCRIPT_DIR%\assets"
 
 echo [2/3] Converting Markdown to DOCX...
-pandoc "%INPUT%" --reference-doc="%TMP_REF%" --lua-filter="%LUA_FILTER%" --resource-path="%RESOURCE_PATH%" %HIGHLIGHT_FLAG% -o "%OUTPUT%"
+pandoc "%INPUT%" --reference-doc="%TMP_REF%" --lua-filter="%LUA_FILTER%" --resource-path="%RESOURCE_PATH%" -M "format=%FORMAT%" %HIGHLIGHT_FLAG% -o "%OUTPUT%"
 if errorlevel 1 goto :fail
 
 echo [3/3] Post-processing list indentation...
@@ -260,6 +273,7 @@ echo   -i, --input FILE         Input Markdown file (default: demo.md)
 echo   -o, --output FILE        Output .docx file (default: output\^<input_name^>.docx)
 echo   -r, --reference FILE     Reference .docx template (default: reference.docx)
 echo   -f, --filter FILE        Pandoc Lua filter (default: filter.lua)
+echo       --format MODE        Format mode: default ^| bab ^(default: default^)
 echo       --update-reference   Also overwrite the reference .docx with patched styles
 echo   -h, --help               Show this help message and exit
 echo.

@@ -1,9 +1,39 @@
-| Nama         | : M.Rizki Ibnu Effendi |
-| :----------- | :--------------------- |
-| **NIM**      | **: 2405551032**       |
-| **Kelompok** | **: 25**               |
+---
+# Document title (rendered by Pandoc in "Title" style: 14pt, bold, uppercase, centered)
 
-MODUL I MEMBUAT FORMAT PENDAHULUAN
+title: "MODUL I MEMBUAT FORMAT PENDAHULUAN"
+
+# Enable/disable cover page generation (cover is shown when `students` or `supervisor` is set)
+
+cover: true
+
+# Cover logo path (default: "assets/logo.png", rendered at 6cm width)
+
+logo: "assets/logo.png"
+
+# Supervisor name (renders "Dosen pembimbing:" + name; also triggers cover page)
+
+supervisor: "Dr. Nama Dosen, S.T., M.T."
+
+# Student list (list of {name, nim}, or a single {name, nim} map; also triggers cover page)
+
+# Note: when cover page is active, standard Pandoc `author` metadata is cleared.
+
+students:
+  - name: "Nama Mahasiswa 1"
+    nim: "2405551001"
+  - name: "Nama Mahasiswa 2"
+    nim: "2405551002"
+
+# Cover footer (default 4 lines: program, faculty, university, year)
+
+program: "PROGRAM STUDI SARJANA TEKNOLOGI INFORMASI"
+faculty: "FAKULTAS TEKNIK"
+university: "UNIVERSITAS UDAYANA"
+year: "2026"
+
+daftar_isi: false
+---
 
 # Tujuan {-}
 

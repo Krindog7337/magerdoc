@@ -170,8 +170,39 @@ def patch_document_layout(doc_xml: str) -> str:
     return re.sub(r"<w:sectPr\b.*?</w:sectPr>", BASE_SECT_PR, doc_xml, count=1, flags=re.S)
 
 
+def patch_bab_heading1_styles(styles_xml: str) -> str:
+    pat = re.compile(r'(<w:style\b[^>]*w:styleId="Heading1"[^>]*>.*?</w:style>)', re.S)
+    def repl(m):
+        block = m.group(1)
+        block = re.sub(r'<w:ind\b[^>]*/>', '<w:ind w:left="0" w:hanging="0"/>', block)
+        if '<w:jc ' in block:
+            block = re.sub(r'<w:jc\b[^>]*/>', '<w:jc w:val="center"/>', block)
+        else:
+            block = block.replace('</w:pPr>', '<w:jc w:val="center"/></w:pPr>', 1)
+        return block
+    return pat.sub(repl, styles_xml, count=1)
+
+
+def patch_bab_heading1_numbering(numbering_xml: str) -> str:
+    pat = re.compile(r'(<w:abstractNum\b[^>]*w:abstractNumId="0"[^>]*>.*?<w:lvl\b[^>]*w:ilvl="0"[^>]*>)(.*?)(</w:lvl>)', re.S)
+    def repl(m):
+        head, body, tail = m.group(1), m.group(2), m.group(3)
+        body = re.sub(r'<w:lvlText\b[^>]*/>', '<w:lvlText w:val=""/>', body)
+        if '<w:suff ' in body:
+            body = re.sub(r'<w:suff\b[^>]*/>', '<w:suff w:val="nothing"/>', body)
+        else:
+            body = body.replace('<w:lvlJc', '<w:suff w:val="nothing"/><w:lvlJc', 1)
+        body = re.sub(r'<w:ind\b[^>]*/>', '<w:ind w:left="0" w:hanging="0"/>', body)
+        return head + body + tail
+    return pat.sub(repl, numbering_xml, count=1)
+
+
 def main() -> None:
     args = sys.argv[1:]
+    bab_mode = False
+    if "--bab" in args:
+        bab_mode = True
+        args = [a for a in args if a != "--bab"]
     if len(args) == 0:
         src = dst = "reference.docx"
     elif len(args) == 1:
@@ -179,7 +210,7 @@ def main() -> None:
     elif len(args) == 2:
         src, dst = args
     else:
-        raise SystemExit("Usage: python reference_format.py [src_docx] [dst_docx]")
+        raise SystemExit("Usage: python reference_format.py [--bab] [src_docx] [dst_docx]")
 
     bootstrapping = not os.path.exists(src)
     if bootstrapping:
@@ -197,11 +228,18 @@ def main() -> None:
                 if bootstrapping:
                     styles = apply_styles(styles, BASE_STYLES)
                 styles = apply_styles(styles, NEW_STYLES)
+                if bab_mode:
+                    styles = patch_bab_heading1_styles(styles)
                 data = styles.encode("utf8")
-            elif bootstrapping and item.filename == "word/document.xml":
+            elif item.filename == "word/document.xml" and bootstrapping:
                 data = patch_document_layout(data.decode("utf8")).encode("utf8")
-            elif bootstrapping and item.filename == "word/numbering.xml":
-                data = patch_numbering(data.decode("utf8")).encode("utf8")
+            elif item.filename == "word/numbering.xml":
+                num_xml = data.decode("utf8")
+                if bootstrapping:
+                    num_xml = patch_numbering(num_xml)
+                if bab_mode:
+                    num_xml = patch_bab_heading1_numbering(num_xml)
+                data = num_xml.encode("utf8")
             zout.writestr(item, data)
 
     dst_dir = os.path.dirname(os.path.abspath(dst))

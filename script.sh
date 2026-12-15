@@ -11,6 +11,7 @@ LUA_FILTER="$SCRIPT_DIR/filter.lua"
 REF_SCRIPT="$SCRIPT_DIR/reference_format.py"
 POST_SCRIPT="$SCRIPT_DIR/postprocess.py"
 UPDATE_REF=0
+FORMAT="default"
 
 usage() {
   cat <<EOF
@@ -23,6 +24,7 @@ Options:
   -o, --output FILE        Output .docx file (default: output/<input_name>.docx)
   -r, --reference FILE     Reference .docx template (default: reference.docx)
   -f, --filter FILE        Pandoc Lua filter (default: filter.lua)
+      --format MODE        Format mode: default | bab (default: default)
       --update-reference   Also overwrite the reference .docx with patched styles
   -h, --help               Show this help message and exit
 
@@ -63,6 +65,11 @@ while [[ $# -gt 0 ]]; do
     -f|--filter)
       [[ $# -ge 2 && -n "$2" ]] || die "Missing value for $1"
       LUA_FILTER="$2"
+      shift 2
+      ;;
+    --format)
+      [[ $# -ge 2 && -n "$2" ]] || die "Missing value for $1"
+      FORMAT="$2"
       shift 2
       ;;
     --update-reference)
@@ -146,7 +153,11 @@ TMP_REF="$(mktemp "${TMPDIR:-/tmp}/md_to_penda_ref_XXXXXX.docx")"
 trap 'rm -f -- "$TMP_REF"' EXIT
 
 echo "[1/3] Patching reference styles..."
-"$PYTHON_BIN" "$REF_SCRIPT" "$REF_DOC" "$TMP_REF"
+REF_ARGS=()
+if [[ "$FORMAT" == "bab" ]]; then
+  REF_ARGS+=(--bab)
+fi
+"$PYTHON_BIN" "$REF_SCRIPT" "${REF_ARGS[@]}" "$REF_DOC" "$TMP_REF"
 if [[ "$UPDATE_REF" -eq 1 ]]; then
   cp -- "$TMP_REF" "$REF_DOC"
 fi
@@ -164,6 +175,7 @@ pandoc "$INPUT" \
   --reference-doc="$TMP_REF" \
   --lua-filter="$LUA_FILTER" \
   --resource-path="$RESOURCE_PATH" \
+  -M "format=$FORMAT" \
   "$HIGHLIGHT_FLAG" \
   -o "$OUTPUT"
 

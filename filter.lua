@@ -230,6 +230,23 @@ local function replace_inline_newpage(blk)
   })
 end
 
+local function to_roman(n)
+  local numerals = {
+    { 1000, "M" }, { 900, "CM" }, { 500, "D" }, { 400, "CD" },
+    { 100, "C" },  { 90, "XC" },  { 50, "L" },  { 40, "XL" },
+    { 10, "X" },   { 9, "IX" },   { 5, "V" },   { 4, "IV" },
+    { 1, "I" },
+  }
+  local res = {}
+  for _, pair in ipairs(numerals) do
+    while n >= pair[1] do
+      table.insert(res, pair[2])
+      n = n - pair[1]
+    end
+  end
+  return table.concat(res)
+end
+
 ------------------------------------------------------------------- main
 -- one empty paragraph in Normal style
 local SPACER = [[<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr></w:p>]]
@@ -239,6 +256,31 @@ function Pandoc(doc)
   local last_is_spacer = false
   local last_level = nil
   local after_table = false
+  local bab_mode = (mstr(doc.meta.format) == "bab")
+  local header_file = mstr(doc.meta.header)
+  if header_file and header_file ~= "" then
+    local f = io.open(header_file, "r")
+    if not f and PANDOC_STATE and PANDOC_STATE.input_files and PANDOC_STATE.input_files[1] then
+      local dir = PANDOC_STATE.input_files[1]:match("^(.*[/\\])") or ""
+      f = io.open(dir .. header_file, "r")
+    end
+    if f then
+      local raw_yaml = f:read("*a")
+      f:close()
+      if not raw_yaml:match("^%s*%-%-%-") then
+        raw_yaml = "---\n" .. raw_yaml .. "\n---"
+      end
+      local ext_meta = pandoc.read(raw_yaml, "markdown").meta
+      for k, v in pairs(ext_meta) do
+        if doc.meta[k] == nil then
+          doc.meta[k] = v
+        end
+      end
+      bab_mode = (mstr(doc.meta.format) == "bab")
+    else
+      io.stderr:write("Warning: header file not found: " .. header_file .. "\n")
+    end
+  end
 
   local function push(b)
     table.insert(out, b)
@@ -264,6 +306,10 @@ function Pandoc(doc)
         chapter = chapter + 1
         counter = {}
       end
+      if bab_mode and blk.level == 1 and #out > 0 then
+        push(page_break())
+        last_level = nil
+      end
       -- blank line BEFORE a header unless it is a child (deeper) of the previous header:
       --   # -> ## -> ###      no gap
       --   ## ... ##, ## ... #  one empty Normal line (also when paragraphs sit in between)
@@ -280,6 +326,13 @@ function Pandoc(doc)
         end
         push(pandoc.Div({ pandoc.Para(blk.content) },
                         pandoc.Attr(blk.identifier, {}, { ["custom-style"] = style })))
+      elseif bab_mode and blk.level == 1 then
+        local upper_content = pandoc.Para(blk.content):walk({
+          Str = function(s) return pandoc.Str(pandoc.text.upper(s.text)) end
+        }).content
+        local content = { pandoc.Str("BAB " .. to_roman(chapter)), pandoc.LineBreak() }
+        for _, il in ipairs(upper_content) do table.insert(content, il) end
+        push(pandoc.Header(1, content, blk.attr))
       else
         push(blk)
       end
