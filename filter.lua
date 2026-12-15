@@ -5,9 +5,9 @@ local IMAGE_WIDTH = "13.5cm"   -- text width 14cm (A4 21cm - 4cm left - 3cm righ
 
 -- label shown in the caption, and the SEQ identifier (no spaces allowed)
 local LABEL = {
-  image = { text = "Gambar",       seq = "Gambar" },
-  code  = { text = "Kode Program", seq = "Kode"   },
-  table = { text = "Tabel",        seq = "Tabel"  },
+  image = { text = "Gambar",       seq = "Gambar"         },
+  code  = { text = "Kode Program", seq = '"Kode Program"' },
+  table = { text = "Tabel",        seq = "Tabel"          },
 }
 
 ----------------------------------------------------------------- helpers

@@ -35,23 +35,6 @@ year: "2026"
 daftar_isi: false
 ---
 
-# Tujuan {-}
-
-1. Mampu mengetahui …
-2. Mampu menentukan …
-3. Mampu melakukan …
-4. dst.
-
-# Tugas Pendahuluan {-}
-
-1. Jelaskan …
-2. Sebutkan …
-3. dst.
-
-# Jawaban {-}
-
-\newpage
-
 # Judul
 
 Dalam membuat penulisan paragraf minimal terdiri dari 3 baris dan 2 kalimat. Jika judul dan/atau 1 baris penjelasan judul tertinggal pada akhir halaman berikan spasi agar judul sampai ke halaman berikutnya.
