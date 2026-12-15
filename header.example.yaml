@@ -33,8 +33,14 @@ year: "2026"
 #   - "BARIS EMPAT"
 
 # Table of Contents page ("DAFTAR ISI"): set true to insert before the main body (default: false)
-daftar_isi: false
-
-# Heading text for the Table of Contents page (default: "DAFTAR ISI")
+daftar_isi: true
 daftar_isi_title: "DAFTAR ISI"
+
+# List of Figures ("DAFTAR GAMBAR"), Tables ("DAFTAR TABEL"), and Code ("DAFTAR KODE PROGRAM")
+daftar_gambar: true
+daftar_gambar_title: "DAFTAR GAMBAR"
+daftar_tabel: true
+daftar_tabel_title: "DAFTAR TABEL"
+daftar_kode: true
+daftar_kode_title: "DAFTAR KODE PROGRAM"
 ---

@@ -61,9 +61,11 @@ NEW_STYLES = {
 <w:pPr><w:tabs><w:tab w:val="left" w:pos="1247"/><w:tab w:val="right" w:leader="dot" w:pos="7937"/></w:tabs><w:spacing w:after="0" w:line="360" w:lineRule="auto"/><w:ind w:left="567" w:firstLine="0"/><w:jc w:val="left"/></w:pPr></w:style>""",
     "TOC3": """<w:style w:type="paragraph" w:styleId="TOC3"><w:name w:val="toc 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:autoRedefine/><w:uiPriority w:val="39"/>
 <w:pPr><w:tabs><w:tab w:val="left" w:pos="2041"/><w:tab w:val="right" w:leader="dot" w:pos="7937"/></w:tabs><w:spacing w:after="0" w:line="360" w:lineRule="auto"/><w:ind w:left="1247" w:firstLine="0"/><w:jc w:val="left"/></w:pPr></w:style>""",
+    "TableofFigures": f"""<w:style w:type="paragraph" w:styleId="TableofFigures"><w:name w:val="table of figures"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="99"/><w:unhideWhenUsed/>
+<w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="7937"/></w:tabs><w:spacing w:after="0" w:line="360" w:lineRule="auto"/><w:ind w:left="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:rPr>{TNR}<w:sz w:val="24"/></w:rPr></w:style>""",
     "FirstParagraph": """<w:style w:type="paragraph" w:styleId="FirstParagraph"><w:name w:val="First Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style>""",
     "BodyText": """<w:style w:type="paragraph" w:styleId="BodyText"><w:name w:val="Body Text"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style>""",
-    "SourceCode": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="SourceCode"><w:name w:val="Source Code"/><w:basedOn w:val="Normal"/><w:link w:val="VerbatimChar"/>
+    "SourceCode": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="SourceCode"><w:name w:val="Code"/><w:basedOn w:val="Normal"/><w:link w:val="VerbatimChar"/>
 <w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/><w:wordWrap w:val="off"/></w:pPr>
 <w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/></w:rPr></w:style>""",
     # unnumbered level-1 heading (e.g. `# DAFTAR PUSTAKA {-}`): same as Heading1 without number or indent
@@ -170,6 +172,12 @@ def patch_document_layout(doc_xml: str) -> str:
     return re.sub(r"<w:sectPr\b.*?</w:sectPr>", BASE_SECT_PR, doc_xml, count=1, flags=re.S)
 
 
+def patch_settings(settings_xml: str) -> str:
+    if "<w:updateFields" not in settings_xml:
+        settings_xml = settings_xml.replace("</w:settings>", '<w:updateFields w:val="true"/></w:settings>')
+    return settings_xml
+
+
 def patch_bab_heading1_styles(styles_xml: str) -> str:
     pat = re.compile(r'(<w:style\b[^>]*w:styleId="Heading1"[^>]*>.*?</w:style>)', re.S)
     def repl(m):
@@ -233,6 +241,8 @@ def main() -> None:
                 data = styles.encode("utf8")
             elif item.filename == "word/document.xml" and bootstrapping:
                 data = patch_document_layout(data.decode("utf8")).encode("utf8")
+            elif item.filename == "word/settings.xml":
+                data = patch_settings(data.decode("utf8")).encode("utf8")
             elif item.filename == "word/numbering.xml":
                 num_xml = data.decode("utf8")
                 if bootstrapping:

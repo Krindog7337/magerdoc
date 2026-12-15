@@ -8,9 +8,9 @@ local IMAGE_MAX_HEIGHT    = IMAGE_MAX_HEIGHT_CM .. "cm"
 
 -- label shown in the caption, and the SEQ identifier (no spaces allowed)
 local LABEL = {
-  image = { text = "Gambar",       seq = "Gambar"         },
-  code  = { text = "Kode Program", seq = '"Kode Program"' },
-  table = { text = "Tabel",        seq = "Tabel"          },
+  image = { text = "Gambar",       seq = "Gambar"       },
+  code  = { text = "Kode Program", seq = "Kode_Program" },
+  table = { text = "Tabel",        seq = "Tabel"        },
 }
 
 ----------------------------------------------------------------- helpers
@@ -189,8 +189,10 @@ local function esc(t)
 end
 local function mstr(v) if v == nil then return nil end return pandoc.utils.stringify(v) end
 
-local PAGE_BREAK = [[<w:p><w:r><w:br w:type="page"/></w:r></w:p>]]
-local EMPTY      = [[<w:p><w:pPr><w:pStyle w:val="CoverText"/></w:pPr></w:p>]]
+local PAGE_BREAK       = [[<w:p><w:r><w:br w:type="page"/></w:r></w:p>]]
+local COVER_SECT_BREAK = [[<w:p><w:pPr><w:sectPr><w:type w:val="nextPage"/></w:sectPr></w:pPr></w:p>]]
+local FRONT_SECT_BREAK = [[<w:p><w:pPr><w:sectPr><w:type w:val="nextPage"/><w:pgNumType w:fmt="lowerRoman" w:start="1"/></w:sectPr></w:pPr></w:p>]]
+local EMPTY            = [[<w:p><w:pPr><w:pStyle w:val="CoverText"/></w:pPr></w:p>]]
 
 local function styled(text, style)
   return pandoc.Div({ pandoc.Para({ pandoc.Str(text) }) },
@@ -265,21 +267,39 @@ local function cover_blocks(meta)
     if year then table.insert(footer, year) end
   end
   for _, line in ipairs(footer) do add(styled(line, "Cover Bold")) end
-  add(raw(PAGE_BREAK))
+  add(raw(COVER_SECT_BREAK))
   return b
 end
 
-local function toc_blocks(meta)
-  local title = esc(mstr(meta.daftar_isi_title) or "DAFTAR ISI")
-  return {
-    raw('<w:p><w:pPr><w:pStyle w:val="TOCHeading"/></w:pPr><w:r><w:t>' .. title .. '</w:t></w:r></w:p>'
-      .. '<w:p><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>'
-      .. '<w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r>'
-      .. '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
-      .. '<w:r><w:t>Klik kanan di sini, lalu pilih Update Field.</w:t></w:r>'
-      .. '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'),
-    raw(PAGE_BREAK),
-  }
+local function front_list_block(title, instr)
+  return raw('<w:p><w:pPr><w:pStyle w:val="Heading1Unnumbered"/></w:pPr><w:r><w:t>' .. esc(title) .. '</w:t></w:r></w:p>'
+    .. '<w:p><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>'
+    .. '<w:r><w:instrText xml:space="preserve"> ' .. instr .. ' </w:instrText></w:r>'
+    .. '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+    .. '<w:r><w:t>Klik kanan di sini, lalu pilih Update Field.</w:t></w:r>'
+    .. '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>')
+end
+
+local function front_matter_blocks(meta)
+  local items = {}
+  if meta.daftar_isi and meta.daftar_isi ~= false then
+    table.insert(items, front_list_block(mstr(meta.daftar_isi_title) or "DAFTAR ISI", [[TOC \o "1-3" \h \z \u]]))
+  end
+  if meta.daftar_gambar and meta.daftar_gambar ~= false then
+    table.insert(items, front_list_block(mstr(meta.daftar_gambar_title) or "DAFTAR GAMBAR", [[TOC \h \z \c "Gambar"]]))
+  end
+  if meta.daftar_tabel and meta.daftar_tabel ~= false then
+    table.insert(items, front_list_block(mstr(meta.daftar_tabel_title) or "DAFTAR TABEL", [[TOC \h \z \c "Tabel"]]))
+  end
+  if meta.daftar_kode and meta.daftar_kode ~= false then
+    table.insert(items, front_list_block(mstr(meta.daftar_kode_title) or "DAFTAR KODE PROGRAM", [[TOC \h \z \c "Kode_Program"]]))
+  end
+  local b = {}
+  for idx, blk in ipairs(items) do
+    table.insert(b, blk)
+    table.insert(b, raw(idx < #items and PAGE_BREAK or FRONT_SECT_BREAK))
+  end
+  return b
 end
 
 local function page_break()
@@ -504,9 +524,7 @@ function Pandoc(doc)
     meta.author = nil                      -- cover prints the names itself
     for _, x in ipairs(cover_blocks(meta)) do table.insert(final, x) end
   end
-  if meta.daftar_isi and meta.daftar_isi ~= false then
-    for _, x in ipairs(toc_blocks(meta)) do table.insert(final, x) end
-  end
+  for _, x in ipairs(front_matter_blocks(meta)) do table.insert(final, x) end
   for _, x in ipairs(out) do table.insert(final, x) end
   doc.blocks = final
   doc.meta = meta
