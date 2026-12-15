@@ -26,13 +26,13 @@ Berbeda dengan anak pertama, anak-anak lainnya harus memberi jarak satu baris un
 
 Kembali pada penjelasan awal bahwa selain anak pertama, anak kedua dan seterusnya harus memberikan ruang satu baris. Selanjutnya, contoh penyisipan gambar dapat dilihat sebagai berikut.
 
-![Judul Gambar](assets/example/image_example_h.png)
+![Judul Gambar](assets/example/image_example_h.png){#fig:ex1}
 
-Gambar 2.1 merupakan contoh penyisipan gambar. Gambar dibungkus dengan 1 cell table melalui menu insert table. Selanjutnya diberi insert caption pada menu references dan penjelasan gambar di bawahnya.
+@fig:ex1 merupakan contoh penyisipan gambar. Gambar dibungkus dengan 1 cell table melalui menu insert table. Selanjutnya diberi insert caption pada menu references dan penjelasan gambar di bawahnya.
 
-![Judul Gambar](assets/example/image_example_v.png)
+![Judul Gambar](assets/example/image_example_v.png){#fig:ex2}
 
-Gambar 2.2 merupakan contoh penyisipan gambar. Gambar dibungkus dengan 1 cell table melalui menu insert table. Selanjutnya diberi insert caption pada menu references dan penjelasan gambar di bawahnya.
+Gambar di atas merupakan contoh penyisipan gambar. Gambar dibungkus dengan 1 cell table melalui menu insert table. Selanjutnya diberi insert caption pada menu references dan penjelasan gambar di bawahnya.
 
 Selanjutnya jika ingin menambahkan table, gambar, maupun kode program berikan paragraf penjelasan sedikit dahulu. Contoh penulisan table seperti berikut.
 

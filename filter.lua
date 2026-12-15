@@ -170,13 +170,30 @@ local function field(instr, cached)
     .. '<w:r>%s<w:fldChar w:fldCharType="end"/></w:r>'):format(BOLD, BOLD, instr, BOLD, BOLD, cached, BOLD)
 end
 
+local function ref_field(bm, cached)
+  return ('<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+    .. '<w:r><w:instrText xml:space="preserve"> REF %s \\h </w:instrText></w:r>'
+    .. '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+    .. '<w:r><w:t>%s</w:t></w:r>'
+    .. '<w:r><w:fldChar w:fldCharType="end"/></w:r>'):format(bm, cached)
+end
+
+local function make_bm_name(id)
+  return ("_Ref_" .. id:gsub("[^%w_]", "_")):sub(1, 40)
+end
+
 -- "Gambar {STYLEREF 1 \s}.{SEQ Gambar \* ARABIC \s 1} Title"
-local function caption_block(kind, inlines, chapter, n, style)
+local function caption_block(kind, inlines, chapter, n, style, bm_id, bm_name)
   local lab = LABEL[kind]
   local numbering = bold_text(lab.text .. " ")
     .. field([[STYLEREF 1 \s]], tostring(chapter))
     .. bold_text(".")
     .. field("SEQ " .. lab.seq .. [[ \* ARABIC \s 1]], tostring(n))
+  if bm_id and bm_name then
+    numbering = ('<w:bookmarkStart w:id="%d" w:name="%s"/>'):format(bm_id, bm_name)
+      .. numbering
+      .. ('<w:bookmarkEnd w:id="%d"/>'):format(bm_id)
+  end
   local content = { pandoc.RawInline("openxml", numbering), pandoc.Space() }
   for _, il in ipairs(strip_prefix(inlines, lab.text)) do table.insert(content, il) end
   return pandoc.Div({ pandoc.Para(content) }, pandoc.Attr("", {}, { ["custom-style"] = style }))
@@ -357,6 +374,7 @@ local SPACER = [[<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr></w:p>]]
 
 function Pandoc(doc)
   local out, chapter, counter = {}, 0, {}
+  local refs, bm_counter = {}, 9000
   local last_is_spacer = false
   local last_level = nil
   local after_table = false
@@ -401,6 +419,17 @@ function Pandoc(doc)
     counter[kind] = (counter[kind] or 0) + 1
     return counter[kind]
   end
+  local function add_caption(kind, inlines, style, ref_id)
+    local n = nxt(kind)
+    local bm_id, bm_name
+    if ref_id and ref_id ~= "" then
+      bm_counter = bm_counter + 1
+      bm_id = bm_counter
+      bm_name = make_bm_name(ref_id)
+      refs[ref_id] = { bm = bm_name, label = LABEL[kind].text .. " " .. tostring(chapter) .. "." .. tostring(n) }
+    end
+    push(caption_block(kind, inlines, chapter, n, style, bm_id, bm_name))
+  end
 
   for i, blk in ipairs(doc.blocks) do
     local prev_was_table = after_table
@@ -443,11 +472,12 @@ function Pandoc(doc)
 
     elseif blk.t == "CodeBlock" then
       local cap = blk.attributes["caption"]
+      local ref_id = blk.identifier
       blk.attributes["caption"] = nil
       spacer()
       push(make_1x1_table({ blk }))
       if cap and cap ~= "" then
-        push(caption_block("code", { pandoc.Str(cap) }, chapter, nxt("code"), "Caption"))
+        add_caption("code", { pandoc.Str(cap) }, "Caption", ref_id)
       end
 
     elseif blk.t == "Para" and extract_single_image(blk.content) then
@@ -455,7 +485,7 @@ function Pandoc(doc)
       spacer()
       push(image_table(img))
       if #img.caption > 0 then
-        push(caption_block("image", img.caption, chapter, nxt("image"), "Caption"))
+        add_caption("image", img.caption, "Caption", img.identifier)
       end
 
     elseif blk.t == "Figure" then
@@ -464,11 +494,12 @@ function Pandoc(doc)
         if b.t == "Plain" or b.t == "Para" then img = img or extract_single_image(b.content) end
       end
       if img then
+        local ref_id = (blk.identifier ~= "" and blk.identifier) or img.identifier
         spacer()
         push(image_table(img))
         for _, cb in ipairs(blk.caption.long) do
           if cb.t == "Plain" or cb.t == "Para" then
-            push(caption_block("image", cb.content, chapter, nxt("image"), "Caption"))
+            add_caption("image", cb.content, "Caption", ref_id)
             break
           end
         end
@@ -477,11 +508,12 @@ function Pandoc(doc)
       end
 
     elseif blk.t == "Table" then
+      local ref_id = blk.identifier
       spacer()
       -- caption ABOVE the table, left aligned
       for _, cb in ipairs(blk.caption.long or {}) do
         if cb.t == "Plain" or cb.t == "Para" then
-          push(caption_block("table", cb.content, chapter, nxt("table"), "Table Caption"))
+          add_caption("table", cb.content, "Table Caption", ref_id)
           break
         end
       end
@@ -515,6 +547,21 @@ function Pandoc(doc)
       else
         push(blk)
       end
+    end
+  end
+  if next(refs) ~= nil then
+    local resolve_cite = {
+      Cite = function(el)
+        if #el.citations == 1 then
+          local info = refs[el.citations[1].id]
+          if info then
+            return pandoc.RawInline("openxml", ref_field(info.bm, info.label))
+          end
+        end
+      end
+    }
+    for idx, blk in ipairs(out) do
+      out[idx] = blk:walk(resolve_cite)
     end
   end
   local final = {}

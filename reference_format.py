@@ -35,9 +35,9 @@ NEW_STYLES = {
     # table caption: above the table, left aligned, stays with the table
     "TableCaption": f"""<w:style w:type="paragraph" w:customStyle="1" w:styleId="TableCaption"><w:name w:val="Table Caption"/><w:basedOn w:val="Caption"/><w:next w:val="Normal"/><w:qFormat/>
 <w:pPr><w:keepNext/><w:spacing w:before="120" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/></w:pPr></w:style>""",
-    # first paragraph after a table: 1.5 lines space before
+    # first paragraph after a table: 12pt space before (matching control.docx)
     "AfterTable": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="AfterTable"><w:name w:val="After Table"/><w:basedOn w:val="Normal"/><w:qFormat/>
-<w:pPr><w:spacing w:before="360" w:beforeLines="150"/></w:pPr></w:style>""",
+<w:pPr><w:spacing w:before="240"/></w:pPr></w:style>""",
     # inline `code` (pandoc uses the character style "Verbatim Char")
     "VerbatimChar": """<w:style w:type="character" w:customStyle="1" w:styleId="VerbatimChar"><w:name w:val="Verbatim Char"/><w:basedOn w:val="DefaultParagraphFont"/><w:link w:val="SourceCode"/>
 <w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>""",
