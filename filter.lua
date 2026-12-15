@@ -378,6 +378,7 @@ function Pandoc(doc)
   local last_is_spacer = false
   local last_level = nil
   local after_table = false
+  local front_inserted = false
   local bab_mode = (mstr(doc.meta.format) == "bab")
   local header_file = mstr(doc.meta.header)
   if header_file and header_file ~= "" then
@@ -435,11 +436,22 @@ function Pandoc(doc)
     local prev_was_table = after_table
     after_table = false
     if blk.t == "Header" then
+      local inserted_fm_here = false
       if blk.level == 1 and not blk.classes:includes("unnumbered") then
         chapter = chapter + 1
         counter = {}
+        if not front_inserted then
+          front_inserted = true
+          local fm = front_matter_blocks(doc.meta)
+          if #fm > 0 then
+            if #out > 0 then push(page_break()) end
+            for _, x in ipairs(fm) do push(x) end
+            last_level = nil
+            inserted_fm_here = true
+          end
+        end
       end
-      if bab_mode and blk.level == 1 and #out > 0 then
+      if bab_mode and blk.level == 1 and #out > 0 and not inserted_fm_here then
         push(page_break())
         last_level = nil
       end
@@ -571,7 +583,9 @@ function Pandoc(doc)
     meta.author = nil                      -- cover prints the names itself
     for _, x in ipairs(cover_blocks(meta)) do table.insert(final, x) end
   end
-  for _, x in ipairs(front_matter_blocks(meta)) do table.insert(final, x) end
+  if not front_inserted then
+    for _, x in ipairs(front_matter_blocks(meta)) do table.insert(final, x) end
+  end
   for _, x in ipairs(out) do table.insert(final, x) end
   doc.blocks = final
   doc.meta = meta

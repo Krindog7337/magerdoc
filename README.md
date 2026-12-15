@@ -5,15 +5,60 @@ This tool converts Markdown documents with Pandoc-style metadata into formatted 
 ## Features
 
 - **Standard Compliance**: A4 layout (4 cm top/left, 3 cm right/bottom margins), Times New Roman 12pt, 1.5 line spacing, and 1.5 cm paragraph indentation.
-- **Automatic Formatting**: Generates cover page, Table of Contents (`DAFTAR ISI`), numbered/unnumbered headings, 1×1 tables for images/code blocks, and Word `STYLEREF` + `SEQ` captions.
-- **Format Modes**: Supports `default` (standard numbered `1. Judul`) and `bab` (`BAB I` + uppercase title with page breaks before Heading 1).
+- **Cover & Front Matter**: Generates cover page, `KATA PENGANTAR` / `ABSTRAK` (placed in front matter before `DAFTAR ISI`), and Word fields for `DAFTAR ISI`, `DAFTAR GAMBAR`, `DAFTAR TABEL`, and `DAFTAR KODE PROGRAM`.
+- **Page Numbering**: Cover has no page number; front matter uses lowercase Roman numerals (`i, ii, ...`); main body restarts at Arabic `1, 2, ...`.
+- **Format Modes**: Supports `default` (numbered `1. Judul`) and `bab` (`BAB I` + uppercase title on the next line, hidden `1.` prefix while preserving `1.1` / `STYLEREF 1` numbering, and page breaks before Heading 1).
 - **Zero-Template Setup**: Automatically bootstraps a `reference.docx` from Pandoc's built-in template if none is present.
+- **Word-Ready Output**: Enables `updateFields` on open, cleans up unused/duplicate styles, merges `FirstParagraph`/`BodyText` into `Normal`, and focuses the Quick Styles Gallery on `Normal`, `Heading 1`–`4`, and `Code`.
 - **Cross-Platform Scripts**: `script.sh` (Linux/macOS) and `script.bat` (Windows).
 
 ## Prerequisites
 
 - **Pandoc** `>= 3.0` (includes Lua)
 - **Python 3** (standard library only; no `pip` packages required)
+- **Git** (optional, for cloning the repository)
+
+### Install Prerequisites
+
+**Ubuntu / Debian** (if the apt `pandoc` package is `< 3.0`, download the latest `.deb` from [Pandoc releases](https://github.com/jgm/pandoc/releases)):
+
+```bash
+sudo apt update && sudo apt install -y pandoc python3 git
+```
+
+**Arch Linux**:
+
+```bash
+sudo pacman -S pandoc python git
+```
+
+**macOS** (Homebrew):
+
+```bash
+brew install pandoc python git
+```
+
+**Windows** (`winget`):
+
+```bat
+winget install JohnMacFarlane.Pandoc
+winget install Python.Python.3.12
+winget install Git.Git
+```
+
+Verify installations:
+
+```bash
+pandoc --version   # should be >= 3.0
+python3 --version  # or `python --version` on Windows
+```
+
+## Installation
+
+```bash
+git clone https://github.com/Krindog7337/penda-unud-generator.git
+cd penda-unud-generator
+```
 
 ## Usage
 
@@ -22,12 +67,14 @@ This tool converts Markdown documents with Pandoc-style metadata into formatted 
 ```bash
 chmod +x script.sh
 ./script.sh -i demo.md -o output/demo.docx
+./script.sh --format bab -i demo_bab.md -o output/demo_bab.docx
 ```
 
 ### Windows
 
 ```bat
 script.bat -i demo.md -o output\demo.docx
+script.bat --format bab -i demo_bab.md -o output\demo_bab.docx
 ```
 
 ### Options
@@ -52,20 +99,22 @@ header: header.example.yaml
 ---
 ```
 
+You can also set `format: bab`, `cover: false`, `daftar_isi: true`, `daftar_gambar: true`, `daftar_tabel: true`, and `daftar_kode: true` in the frontmatter.
+
 ### Cross-References
 
-Tag any captioned image, table, or code block with an ID (`#fig:...`, `#tbl:...`, `#lst:...`), then reference it in text with `@`:
+Tag any captioned image, table, or code block with an ID (`{#...}` — any ID name works, `#fig:`/`#tbl:`/`#lst:` are recommended conventions), then reference it in text with `@`:
 
 ````markdown
 Lihat @fig:topologi, @tbl:hasil, dan @lst:luas.
 
-![Topologi Jaringan](assets/topologi.png){#fig:topologi}
+![Topologi Jaringan](assets/picture_placeholder.png){#fig:topologi}
 
 : Hasil pengujian sistem {#tbl:hasil}
 
-| No  | Kolom 1 |
-| --- | ------- |
-| 1   | Isi     |
+| No | Kolom 1 |
+| -- | ------- |
+| 1  | Isi     |
 
 ```c {caption="Judul Kode Program" #lst:luas}
 int main() { return 0; }
@@ -76,15 +125,20 @@ The filter wraps the caption label + number in a Word bookmark and turns `@id` i
 
 ## What works now
 
-- Cover page (`title`, `logo`, `supervisor`, `students`, `program`, `faculty`, `university`, `year`, `cover_footer`)
-- Table of Contents (`daftar_isi: true`, `daftar_isi_title`)
-- Headings (`Heading 1`–`Heading 4`), unnumbered Heading 1 (`{-}` / `{.unnumbered}`, optional `{- .center}` / `{- align=center}`)
-- `bab` format (`--format bab`): page break before Heading 1, hidden `1.` prefix with `BAB <ROMAN>` and uppercase title on the next line
+- Cover page (`title`, `cover`, `logo`, `supervisor`, `students`, `program`, `faculty`, `university`, `year`, `cover_footer`)
+- Front-matter lists (`daftar_isi`, `daftar_gambar`, `daftar_tabel`, `daftar_kode` with `*_title` overrides) styled with `Heading 1 Unnumbered`
+- Section-aware page numbering (none on cover, `i, ii, ...` on front matter, `1, 2, ...` on main body)
+- Headings 1–4 (`1.`, `1.1`, `1.1.1`, `1.1.1.1`), unnumbered Heading 1 (`{-}` / `{- .center}`), and `bab` format (`--format bab` / `format: bab`)
 - Page breaks via `\newpage` or `\pagebreak`
-- Tables with top-left caption, centered images in 1×1 table, code blocks in 1×1 table, and Word field captions (`Gambar`, `Tabel`, `Kode Program`)
-- Cross-references for images (`#fig:...`), tables (`#tbl:...`), and code blocks (`#lst:...`) via `@id`
+- Tables with top-left caption, `12pt` post-table paragraph spacing, and `cantSplit` rows
+- Centered images in 1×1 table with automatic vertical image max-height (`17cm`)
+- Code blocks in 1×1 table (`Code` style, line wrapping enabled, `Kode_Program` `SEQ` identifier)
+- Cross-references for images, tables, and code blocks (`{#id}` + `@id`)
+- Word `updateFields` on open and style cleanup (`Normal`, `Heading 1`–`4`, and `Code` in Quick Styles Gallery)
 
 ## Things to do
 
+- Custom table column widths
+- Multiple images in one table
 - Equation with proper style
 - Bibliography with proper style
