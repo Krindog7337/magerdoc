@@ -1,7 +1,10 @@
 -- filter.lua : captions with Word fields (STYLEREF + SEQ), 1x1 tables for
 -- code/images, full-width tables. Works on pandoc >= 3.0
 
-local IMAGE_WIDTH = "13.5cm"   -- text width 14cm (A4 21cm - 4cm left - 3cm right) minus cell padding
+local IMAGE_WIDTH_CM      = 13.5  -- text width 14cm (A4 21cm - 4cm left - 3cm right) minus cell padding
+local IMAGE_MAX_HEIGHT_CM = 17.0  -- cap portrait/tall images so image + caption fit on one page
+local IMAGE_WIDTH         = IMAGE_WIDTH_CM .. "cm"
+local IMAGE_MAX_HEIGHT    = IMAGE_MAX_HEIGHT_CM .. "cm"
 
 -- label shown in the caption, and the SEQ identifier (no spaces allowed)
 local LABEL = {
@@ -47,10 +50,91 @@ local function extract_single_image(inlines)
   return img
 end
 
+local function u16be(s, i) return s:byte(i) * 256 + s:byte(i + 1) end
+local function u16le(s, i) return s:byte(i) + s:byte(i + 1) * 256 end
+local function u32be(s, i)
+  return ((s:byte(i) * 256 + s:byte(i + 1)) * 256 + s:byte(i + 2)) * 256 + s:byte(i + 3)
+end
+
+local function read_image_bytes(src)
+  local sep = package.config:sub(1, 1)
+  local candidates = { src }
+  if PANDOC_STATE and PANDOC_STATE.resource_path then
+    for _, dir in ipairs(PANDOC_STATE.resource_path) do
+      table.insert(candidates, dir .. sep .. src)
+    end
+  end
+  for _, path in ipairs(candidates) do
+    local f = io.open(path, "rb")
+    if f then
+      local data = f:read(65536)
+      f:close()
+      return data
+    end
+  end
+  if pandoc.mediabag then
+    local ok, _, data = pcall(pandoc.mediabag.fetch, src)
+    if ok and data then return data end
+  end
+  return nil
+end
+
+local function image_dimensions(src)
+  local data = read_image_bytes(src)
+  if not data or #data < 24 then return nil end
+  -- PNG
+  if data:sub(1, 8) == "\137PNG\r\n\26\n" then
+    return u32be(data, 17), u32be(data, 21)
+  end
+  -- GIF
+  if data:sub(1, 6) == "GIF87a" or data:sub(1, 6) == "GIF89a" then
+    return u16le(data, 7), u16le(data, 9)
+  end
+  -- WebP (VP8X / VP8L / VP8 )
+  if data:sub(1, 4) == "RIFF" and data:sub(9, 12) == "WEBP" and #data >= 30 then
+    local chunk = data:sub(13, 16)
+    if chunk == "VP8X" then
+      local w = 1 + data:byte(25) + data:byte(26) * 256 + data:byte(27) * 65536
+      local h = 1 + data:byte(28) + data:byte(29) * 256 + data:byte(30) * 65536
+      return w, h
+    elseif chunk == "VP8 " and data:sub(24, 26) == "\157\1\42" then
+      return u16le(data, 27) % 16384, u16le(data, 29) % 16384
+    end
+  end
+  -- JPEG
+  if data:byte(1) == 0xFF and data:byte(2) == 0xD8 then
+    local i = 3
+    while i + 8 <= #data do
+      if data:byte(i) ~= 0xFF then break end
+      while i <= #data and data:byte(i) == 0xFF do i = i + 1 end
+      if i > #data then break end
+      local marker = data:byte(i)
+      i = i + 1
+      if marker == 0xD9 or marker == 0xDA then break end
+      if marker >= 0xC0 and marker <= 0xCF and marker ~= 0xC4 and marker ~= 0xC8 and marker ~= 0xCC then
+        return u16be(data, i + 5), u16be(data, i + 3)
+      end
+      if i + 1 > #data then break end
+      local len = u16be(data, i)
+      if len < 2 then break end
+      i = i + len
+    end
+  end
+  return nil
+end
+
 local function image_table(img)
   local attr = img.attr
-  if not attr.attributes["width"] then attr.attributes["width"] = IMAGE_WIDTH end
-  attr.attributes["height"] = nil
+  if not attr.attributes["width"] and not attr.attributes["height"] then
+    local w, h = image_dimensions(img.src)
+    if w and h and w > 0 and (IMAGE_WIDTH_CM * h / w) > IMAGE_MAX_HEIGHT_CM then
+      attr.attributes["height"] = IMAGE_MAX_HEIGHT
+    else
+      attr.attributes["width"] = IMAGE_WIDTH
+    end
+  elseif attr.attributes["width"] and not attr.attributes["height"] then
+    attr.attributes["height"] = nil
+  end
   local clean = pandoc.Image({}, img.src, img.title, attr)
   return make_1x1_table({ pandoc.Plain({ clean }) }, pandoc.AlignCenter)
 end
