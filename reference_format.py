@@ -21,36 +21,36 @@ BORDER = lambda n: f'<w:{n} w:val="single" w:sz="4" w:space="0" w:color="000000"
 # Styles applied whenever patching or generating a reference.docx
 NEW_STYLES = {
     # Title: 14pt, Times New Roman, bold, centered, no indent
-    "Title": f"""<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Author"/><w:qFormat/>
+    "Title": f"""<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Author"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0" w:line="360" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="center"/></w:pPr>
 <w:rPr>{TNR}<w:b/><w:bCs/><w:caps/><w:color w:val="000000"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>""",
-    "Author": f"""<w:style w:type="paragraph" w:styleId="Author"><w:name w:val="Author"/><w:basedOn w:val="Normal"/><w:qFormat/>
+    "Author": f"""<w:style w:type="paragraph" w:styleId="Author"><w:name w:val="Author"/><w:basedOn w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:ind w:firstLine="0"/><w:jc w:val="center"/></w:pPr><w:rPr>{TNR}<w:sz w:val="24"/></w:rPr></w:style>""",
     # cell text inside tables: left aligned, no indent, single spacing
-    "Compact": f"""<w:style w:type="paragraph" w:styleId="Compact"><w:name w:val="Compact"/><w:basedOn w:val="Normal"/><w:qFormat/>
+    "Compact": f"""<w:style w:type="paragraph" w:styleId="Compact"><w:name w:val="Compact"/><w:basedOn w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:rPr>{TNR}<w:sz w:val="20"/></w:rPr></w:style>""",
     # captions: regular weight (the label/number runs are bolded by the filter)
-    "Caption": f"""<w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="caption"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="35"/><w:qFormat/>
+    "Caption": f"""<w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="caption"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="35"/>
 <w:pPr><w:spacing w:before="0" w:after="120" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="center"/></w:pPr><w:rPr>{TNR}<w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>""",
     # table caption: above the table, left aligned, stays with the table
-    "TableCaption": f"""<w:style w:type="paragraph" w:customStyle="1" w:styleId="TableCaption"><w:name w:val="Table Caption"/><w:basedOn w:val="Caption"/><w:next w:val="Normal"/><w:qFormat/>
+    "TableCaption": f"""<w:style w:type="paragraph" w:customStyle="1" w:styleId="TableCaption"><w:name w:val="Table Caption"/><w:basedOn w:val="Caption"/><w:next w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:keepNext/><w:spacing w:before="120" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/></w:pPr></w:style>""",
     # first paragraph after a table: 12pt space before (matching control.docx)
-    "AfterTable": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="AfterTable"><w:name w:val="After Table"/><w:basedOn w:val="Normal"/><w:qFormat/>
+    "AfterTable": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="AfterTable"><w:name w:val="After Table"/><w:basedOn w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:spacing w:before="240"/></w:pPr></w:style>""",
     # inline `code` (pandoc uses the character style "Verbatim Char")
-    "VerbatimChar": """<w:style w:type="character" w:customStyle="1" w:styleId="VerbatimChar"><w:name w:val="Verbatim Char"/><w:basedOn w:val="DefaultParagraphFont"/><w:link w:val="SourceCode"/>
+    "VerbatimChar": """<w:style w:type="character" w:customStyle="1" w:styleId="VerbatimChar"><w:name w:val="Verbatim Char"/><w:basedOn w:val="DefaultParagraphFont"/><w:link w:val="SourceCode"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>""",
     # ---- cover page
-    "CoverText": f"""<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverText"><w:name w:val="Cover Text"/><w:basedOn w:val="Normal"/><w:qFormat/>
+    "CoverText": f"""<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverText"><w:name w:val="Cover Text"/><w:basedOn w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:ind w:firstLine="0"/><w:jc w:val="center"/></w:pPr><w:rPr>{TNR}<w:sz w:val="24"/><w:lang w:val="id-ID"/></w:rPr></w:style>""",
-    "CoverSmall": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverSmall"><w:name w:val="Cover Small"/><w:basedOn w:val="CoverText"/><w:qFormat/>
+    "CoverSmall": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverSmall"><w:name w:val="Cover Small"/><w:basedOn w:val="CoverText"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>""",
-    "CoverBold": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverBold"><w:name w:val="Cover Bold"/><w:basedOn w:val="CoverText"/><w:qFormat/>
+    "CoverBold": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverBold"><w:name w:val="Cover Bold"/><w:basedOn w:val="CoverText"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:rPr><w:b/><w:bCs/></w:rPr></w:style>""",
-    "CoverName": f"""<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverName"><w:name w:val="Cover Name"/><w:basedOn w:val="Normal"/><w:qFormat/>
+    "CoverName": f"""<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverName"><w:name w:val="Cover Name"/><w:basedOn w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:rPr>{TNR}<w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>""",
-    "CoverNim": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverNim"><w:name w:val="Cover Nim"/><w:basedOn w:val="CoverName"/><w:qFormat/>
+    "CoverNim": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="CoverNim"><w:name w:val="Cover Nim"/><w:basedOn w:val="CoverName"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:jc w:val="right"/></w:pPr></w:style>""",
     # ---- Daftar Isi: dotted leader to the right margin (text width 7937 twips)
     "TOCHeading": f"""<w:style w:type="paragraph" w:styleId="TOCHeading"><w:name w:val="TOC Heading"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:qFormat/>
@@ -65,14 +65,14 @@ NEW_STYLES = {
 <w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="7937"/></w:tabs><w:spacing w:after="0" w:line="360" w:lineRule="auto"/><w:ind w:left="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:rPr>{TNR}<w:sz w:val="24"/></w:rPr></w:style>""",
     "FirstParagraph": """<w:style w:type="paragraph" w:styleId="FirstParagraph"><w:name w:val="First Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style>""",
     "BodyText": """<w:style w:type="paragraph" w:styleId="BodyText"><w:name w:val="Body Text"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style>""",
-    "SourceCode": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="SourceCode"><w:name w:val="Code"/><w:basedOn w:val="Normal"/><w:link w:val="VerbatimChar"/>
+    "SourceCode": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="SourceCode"><w:name w:val="Code"/><w:basedOn w:val="Normal"/><w:link w:val="VerbatimChar"/><w:uiPriority w:val="10"/><w:qFormat/>
 <w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/></w:pPr>
 <w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/></w:rPr></w:style>""",
     # unnumbered level-1 heading (e.g. `# DAFTAR PUSTAKA {-}`): same as Heading1 without number or indent
-    "Heading1Unnumbered": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="Heading1Unnumbered"><w:name w:val="Heading 1 Unnumbered"/><w:basedOn w:val="Heading1"/><w:next w:val="Normal"/><w:qFormat/>
+    "Heading1Unnumbered": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="Heading1Unnumbered"><w:name w:val="Heading 1 Unnumbered"/><w:basedOn w:val="Heading1"/><w:next w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:numPr><w:numId w:val="0"/></w:numPr><w:ind w:left="0" w:hanging="0"/></w:pPr></w:style>""",
     # alignment variants of the unnumbered heading: `# DAFTAR PUSTAKA {- .center}` / `{- .left}`
-    "Heading1UnnumberedCenter": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="Heading1UnnumberedCenter"><w:name w:val="Heading 1 Unnumbered Center"/><w:basedOn w:val="Heading1Unnumbered"/><w:next w:val="Normal"/><w:qFormat/>
+    "Heading1UnnumberedCenter": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="Heading1UnnumberedCenter"><w:name w:val="Heading 1 Unnumbered Center"/><w:basedOn w:val="Heading1Unnumbered"/><w:next w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:jc w:val="center"/></w:pPr></w:style>""",
     # real TABLE style (the old "Table" in the reference was a paragraph style): black single borders
     "Table": f"""<w:style w:type="table" w:customStyle="1" w:styleId="Table"><w:name w:val="Table"/><w:basedOn w:val="TableNormal"/><w:uiPriority w:val="59"/>
@@ -92,13 +92,13 @@ BASE_STYLES = {
     "Heading1": f"""<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:link w:val="Heading1Char"/><w:uiPriority w:val="9"/><w:qFormat/>
 <w:pPr><w:keepNext/><w:keepLines/><w:numPr><w:numId w:val="1"/></w:numPr><w:ind w:left="851" w:hanging="851"/><w:outlineLvl w:val="0"/></w:pPr>
 <w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="32"/></w:rPr></w:style>""",
-    "Heading2": f"""<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:link w:val="Heading2Char"/><w:uiPriority w:val="9"/><w:unhideWhenUsed/><w:qFormat/>
+    "Heading2": f"""<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:link w:val="Heading2Char"/><w:uiPriority w:val="9"/><w:qFormat/>
 <w:pPr><w:keepNext/><w:keepLines/><w:numPr><w:ilvl w:val="1"/><w:numId w:val="1"/></w:numPr><w:ind w:left="851" w:hanging="851"/><w:outlineLvl w:val="1"/></w:pPr>
 <w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="26"/></w:rPr></w:style>""",
-    "Heading3": f"""<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:link w:val="Heading3Char"/><w:uiPriority w:val="9"/><w:unhideWhenUsed/><w:qFormat/>
+    "Heading3": f"""<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:link w:val="Heading3Char"/><w:uiPriority w:val="9"/><w:qFormat/>
 <w:pPr><w:keepNext/><w:keepLines/><w:numPr><w:ilvl w:val="2"/><w:numId w:val="1"/></w:numPr><w:ind w:left="851" w:hanging="851"/><w:outlineLvl w:val="2"/></w:pPr>
 <w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>""",
-    "Heading4": f"""<w:style w:type="paragraph" w:styleId="Heading4"><w:name w:val="heading 4"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:link w:val="Heading4Char"/><w:uiPriority w:val="9"/><w:unhideWhenUsed/><w:qFormat/>
+    "Heading4": f"""<w:style w:type="paragraph" w:styleId="Heading4"><w:name w:val="heading 4"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:link w:val="Heading4Char"/><w:uiPriority w:val="9"/><w:qFormat/>
 <w:pPr><w:keepNext/><w:keepLines/><w:numPr><w:ilvl w:val="3"/><w:numId w:val="1"/></w:numPr><w:ind w:left="851" w:hanging="851"/><w:outlineLvl w:val="3"/></w:pPr>
 <w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>""",
     "Heading1Char": f"""<w:style w:type="character" w:customStyle="1" w:styleId="Heading1Char"><w:name w:val="Heading 1 Char"/><w:basedOn w:val="DefaultParagraphFont"/><w:link w:val="Heading1"/><w:uiPriority w:val="9"/>

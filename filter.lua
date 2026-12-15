@@ -276,9 +276,9 @@ local function cover_blocks(meta)
     end
   else
     footer = {
-      mstr(meta.program)    or "PROGRAM STUDI SARJANA TEKNOLOGI INFORMASI",
-      mstr(meta.faculty)    or "FAKULTAS TEKNIK",
-      mstr(meta.university) or "UNIVERSITAS UDAYANA",
+      mstr(meta.program)    or "PROGRAM STUDI",
+      mstr(meta.faculty)    or "FAKULTAS",
+      mstr(meta.university) or "UNIVERSITAS",
     }
     local year = mstr(meta.year)
     if year then table.insert(footer, year) end

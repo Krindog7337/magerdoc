@@ -63,9 +63,9 @@ Lihat @fig:topologi, @tbl:hasil, dan @lst:luas.
 
 : Hasil pengujian sistem {#tbl:hasil}
 
-| No | Kolom 1 |
-| -- | ------- |
-| 1  | Isi     |
+| No  | Kolom 1 |
+| --- | ------- |
+| 1   | Isi     |
 
 ```c {caption="Judul Kode Program" #lst:luas}
 int main() { return 0; }
@@ -78,7 +78,7 @@ The filter wraps the caption label + number in a Word bookmark and turns `@id` i
 
 - Cover page (`title`, `logo`, `supervisor`, `students`, `program`, `faculty`, `university`, `year`, `cover_footer`)
 - Table of Contents (`daftar_isi: true`, `daftar_isi_title`)
-- Headings (`Heading 1`–`Heading 3`), unnumbered Heading 1 (`{-}` / `{.unnumbered}`, optional `{- .center}` / `{- align=center}`)
+- Headings (`Heading 1`–`Heading 4`), unnumbered Heading 1 (`{-}` / `{.unnumbered}`, optional `{- .center}` / `{- align=center}`)
 - `bab` format (`--format bab`): page break before Heading 1, hidden `1.` prefix with `BAB <ROMAN>` and uppercase title on the next line
 - Page breaks via `\newpage` or `\pagebreak`
 - Tables with top-left caption, centered images in 1×1 table, code blocks in 1×1 table, and Word field captions (`Gambar`, `Tabel`, `Kode Program`)

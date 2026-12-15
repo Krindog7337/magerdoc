@@ -109,6 +109,42 @@ def patch_table_cantsplit(doc_xml: str) -> str:
     return re.sub(r"<w:tbl>.*?</w:tbl>", fix_tbl, doc_xml, flags=re.S)
 
 
+UNUSED_PANDOC_STYLES = {
+    "FirstParagraph", "BodyText",
+    "CoverText", "CoverSmall", "CoverBold", "CoverName", "CoverNim",
+    "Subtitle", "SubtitleChar", "Date", "AbstractTitle", "Abstract", "Bibliography",
+    "Heading5", "Heading6", "Heading7", "Heading8", "Heading9",
+    "Heading5Char", "Heading6Char", "Heading7Char", "Heading8Char", "Heading9Char",
+    "BlockText", "DefinitionTerm", "Definition", "ImageCaption", "Figure",
+    "CaptionedFigure", "SectionNumber", "TOCHeading", "TitleChar", "BodyTextChar",
+    "FootnoteBlockText",
+}
+
+
+def cleanup_styles(styles_xml: str, doc_xml: str) -> str:
+    seen: dict[str, str] = {}
+    order: list[str] = []
+
+    def collect(m):
+        block = m.group(0)
+        sid_m = re.search(r'w:styleId="([^"]+)"', block)
+        if not sid_m:
+            return block
+        sid = sid_m.group(1)
+        if sid not in seen:
+            order.append(sid)
+        seen[sid] = block
+        return ""
+
+    stripped = re.sub(r"<w:style\b.*?</w:style>", collect, styles_xml, flags=re.S)
+    kept = []
+    for sid in order:
+        if sid in UNUSED_PANDOC_STYLES and f'w:val="{sid}"' not in doc_xml:
+            continue
+        kept.append(seen[sid])
+    return stripped.replace("</w:styles>", "".join(kept) + "</w:styles>")
+
+
 def main() -> None:
     path = sys.argv[1]
     tmp = path + ".tmp"
@@ -128,6 +164,14 @@ def main() -> None:
             if m:
                 footer_rid = m.group(1)
 
+        doc_xml_raw = zin.read("word/document.xml").decode("utf8")
+        doc_xml_patched = patch_table_cantsplit(patch_document_sections(doc_xml_raw, footer_rid))
+        doc_xml_patched = re.sub(
+            r'<w:pStyle w:val="(?:FirstParagraph|BodyText)"\s*/>',
+            '<w:pStyle w:val="Normal"/>',
+            doc_xml_patched,
+        )
+
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
             wrote_footer = False
             for item in zin.infolist():
@@ -146,6 +190,8 @@ def main() -> None:
                     if "<w:updateFields" not in xml:
                         xml = xml.replace("</w:settings>", '<w:updateFields w:val="true"/></w:settings>')
                     data = xml.encode("utf8")
+                elif item.filename == "word/styles.xml":
+                    data = cleanup_styles(data.decode("utf8"), doc_xml_patched).encode("utf8")
                 elif item.filename == "[Content_Types].xml":
                     xml = data.decode("utf8")
                     if "/word/footer1.xml" not in xml:
@@ -154,9 +200,7 @@ def main() -> None:
                 elif item.filename == "word/_rels/document.xml.rels":
                     data = rels_xml.encode("utf8")
                 elif item.filename == "word/document.xml":
-                    doc_xml = patch_document_sections(data.decode("utf8"), footer_rid)
-                    doc_xml = patch_table_cantsplit(doc_xml)
-                    data = doc_xml.encode("utf8")
+                    data = doc_xml_patched.encode("utf8")
                 elif item.filename == "word/footer1.xml":
                     data = FOOTER_XML.encode("utf8")
                     wrote_footer = True
