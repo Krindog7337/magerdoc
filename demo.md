@@ -22,6 +22,10 @@ Anak pertama harus berdekatan dengan induk mereka agar bisa menjadi panutan bagi
 
 Berbeda dengan anak pertama, anak-anak lainnya harus memberi jarak satu baris untuk sang kakak agar tidak berdesakan. Mereka pun akan mendapatkan konsekuensi jika melanggar.
 
+#### Subjudul Derajat Ketiga Butir Pertama
+
+Anak pertama harus berdekatan dengan induk mereka agar bisa menjadi panutan bagi yang lainnya. Jika anak pertama berjauhan dengan paragraph terakhir dari induk maka akan terkena konsekuensi.
+
 # Judul
 
 Kembali pada penjelasan awal bahwa selain anak pertama, anak kedua dan seterusnya harus memberikan ruang satu baris. Selanjutnya, contoh penyisipan gambar dapat dilihat sebagai berikut.

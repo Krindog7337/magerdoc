@@ -32,15 +32,15 @@ script.bat -i demo.md -o output\demo.docx
 
 ### Options
 
-| Option               | Description                                                        |
-| -------------------- | ------------------------------------------------------------------ |
-| `-i`, `--input`      | Input Markdown file (default: `demo.md`)                           |
-| `-o`, `--output`     | Output `.docx` file (default: `output/<input_name>.docx`)          |
+| Option               | Description                                                                     |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `-i`, `--input`      | Input Markdown file (default: `demo.md`)                                        |
+| `-o`, `--output`     | Output `.docx` file (default: `output/<input_name>.docx`)                       |
 | `-r`, `--reference`  | Reference `.docx` template (default: `reference.docx`, auto-created if missing) |
-| `-f`, `--filter`     | Pandoc Lua filter (default: `filter.lua`)                          |
-| `--format`           | Format mode: `default` or `bab` (default: `default`)               |
-| `--update-reference` | Also save the patched `reference.docx`                             |
-| `-h`, `--help`       | Show help message                                                  |
+| `-f`, `--filter`     | Pandoc Lua filter (default: `filter.lua`)                                       |
+| `--format`           | Format mode: `default` or `bab` (default: `default`)                            |
+| `--update-reference` | Also save the patched `reference.docx`                                          |
+| `-h`, `--help`       | Show help message                                                               |
 
 ### External YAML Header
 
@@ -52,6 +52,28 @@ header: header.example.yaml
 ---
 ```
 
+### Cross-References
+
+Tag any captioned image, table, or code block with an ID (`#fig:...`, `#tbl:...`, `#lst:...`), then reference it in text with `@`:
+
+````markdown
+Lihat @fig:topologi, @tbl:hasil, dan @lst:luas.
+
+![Topologi Jaringan](assets/topologi.png){#fig:topologi}
+
+: Hasil pengujian sistem {#tbl:hasil}
+
+| No | Kolom 1 |
+| -- | ------- |
+| 1  | Isi     |
+
+```c {caption="Judul Kode Program" #lst:luas}
+int main() { return 0; }
+```
+````
+
+The filter wraps the caption label + number in a Word bookmark and turns `@id` into a clickable `REF` field (`Gambar 1.1`, `Tabel 1.1`, `Kode Program 1.1`).
+
 ## What works now
 
 - Cover page (`title`, `logo`, `supervisor`, `students`, `program`, `faculty`, `university`, `year`, `cover_footer`)
@@ -60,9 +82,9 @@ header: header.example.yaml
 - `bab` format (`--format bab`): page break before Heading 1, hidden `1.` prefix with `BAB <ROMAN>` and uppercase title on the next line
 - Page breaks via `\newpage` or `\pagebreak`
 - Tables with top-left caption, centered images in 1×1 table, code blocks in 1×1 table, and Word field captions (`Gambar`, `Tabel`, `Kode Program`)
+- Cross-references for images (`#fig:...`), tables (`#tbl:...`), and code blocks (`#lst:...`) via `@id`
 
 ## Things to do
 
-- Cross-reference for table, image, and code block
 - Equation with proper style
 - Bibliography with proper style

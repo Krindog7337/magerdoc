@@ -66,7 +66,7 @@ NEW_STYLES = {
     "FirstParagraph": """<w:style w:type="paragraph" w:styleId="FirstParagraph"><w:name w:val="First Paragraph"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style>""",
     "BodyText": """<w:style w:type="paragraph" w:styleId="BodyText"><w:name w:val="Body Text"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style>""",
     "SourceCode": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="SourceCode"><w:name w:val="Code"/><w:basedOn w:val="Normal"/><w:link w:val="VerbatimChar"/>
-<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/><w:wordWrap w:val="off"/></w:pPr>
+<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/></w:pPr>
 <w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/></w:rPr></w:style>""",
     # unnumbered level-1 heading (e.g. `# DAFTAR PUSTAKA {-}`): same as Heading1 without number or indent
     "Heading1Unnumbered": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="Heading1Unnumbered"><w:name w:val="Heading 1 Unnumbered"/><w:basedOn w:val="Heading1"/><w:next w:val="Normal"/><w:qFormat/>
@@ -98,11 +98,16 @@ BASE_STYLES = {
     "Heading3": f"""<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:link w:val="Heading3Char"/><w:uiPriority w:val="9"/><w:unhideWhenUsed/><w:qFormat/>
 <w:pPr><w:keepNext/><w:keepLines/><w:numPr><w:ilvl w:val="2"/><w:numId w:val="1"/></w:numPr><w:ind w:left="851" w:hanging="851"/><w:outlineLvl w:val="2"/></w:pPr>
 <w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>""",
+    "Heading4": f"""<w:style w:type="paragraph" w:styleId="Heading4"><w:name w:val="heading 4"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:link w:val="Heading4Char"/><w:uiPriority w:val="9"/><w:unhideWhenUsed/><w:qFormat/>
+<w:pPr><w:keepNext/><w:keepLines/><w:numPr><w:ilvl w:val="3"/><w:numId w:val="1"/></w:numPr><w:ind w:left="851" w:hanging="851"/><w:outlineLvl w:val="3"/></w:pPr>
+<w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>""",
     "Heading1Char": f"""<w:style w:type="character" w:customStyle="1" w:styleId="Heading1Char"><w:name w:val="Heading 1 Char"/><w:basedOn w:val="DefaultParagraphFont"/><w:link w:val="Heading1"/><w:uiPriority w:val="9"/>
 <w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="32"/></w:rPr></w:style>""",
     "Heading2Char": f"""<w:style w:type="character" w:customStyle="1" w:styleId="Heading2Char"><w:name w:val="Heading 2 Char"/><w:basedOn w:val="DefaultParagraphFont"/><w:link w:val="Heading2"/><w:uiPriority w:val="9"/>
 <w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="26"/></w:rPr></w:style>""",
     "Heading3Char": f"""<w:style w:type="character" w:customStyle="1" w:styleId="Heading3Char"><w:name w:val="Heading 3 Char"/><w:basedOn w:val="DefaultParagraphFont"/><w:link w:val="Heading3"/><w:uiPriority w:val="9"/>
+<w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>""",
+    "Heading4Char": f"""<w:style w:type="character" w:customStyle="1" w:styleId="Heading4Char"><w:name w:val="Heading 4 Char"/><w:basedOn w:val="DefaultParagraphFont"/><w:link w:val="Heading4"/><w:uiPriority w:val="9"/>
 <w:rPr>{TNR}<w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>""",
 }
 

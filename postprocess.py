@@ -90,6 +90,25 @@ def patch_document_sections(doc_xml: str, footer_rid: str) -> str:
     return "".join(parts)
 
 
+def patch_table_cantsplit(doc_xml: str) -> str:
+    def fix_tbl(m):
+        tbl = m.group(0)
+        if 'w:val="SourceCode"' in tbl:
+            return tbl
+
+        def fix_tr(rm):
+            tr = rm.group(0)
+            if "<w:cantSplit" in tr:
+                return tr
+            if "<w:trPr>" in tr:
+                return tr.replace("<w:trPr>", "<w:trPr><w:cantSplit/>", 1)
+            return tr.replace("<w:tr>", "<w:tr><w:trPr><w:cantSplit/></w:trPr>", 1)
+
+        return re.sub(r"<w:tr>.*?</w:tr>", fix_tr, tbl, flags=re.S)
+
+    return re.sub(r"<w:tbl>.*?</w:tbl>", fix_tbl, doc_xml, flags=re.S)
+
+
 def main() -> None:
     path = sys.argv[1]
     tmp = path + ".tmp"
@@ -135,7 +154,9 @@ def main() -> None:
                 elif item.filename == "word/_rels/document.xml.rels":
                     data = rels_xml.encode("utf8")
                 elif item.filename == "word/document.xml":
-                    data = patch_document_sections(data.decode("utf8"), footer_rid).encode("utf8")
+                    doc_xml = patch_document_sections(data.decode("utf8"), footer_rid)
+                    doc_xml = patch_table_cantsplit(doc_xml)
+                    data = doc_xml.encode("utf8")
                 elif item.filename == "word/footer1.xml":
                     data = FOOTER_XML.encode("utf8")
                     wrote_footer = True
