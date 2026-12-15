@@ -499,7 +499,7 @@ function Pandoc(doc)
   end
   local final = {}
   local meta = doc.meta
-  local use_cover = not (meta.cover and meta.cover == false)
+  local use_cover = (meta.cover ~= false)
   if use_cover and (meta.students or meta.supervisor) then
     meta.author = nil                      -- cover prints the names itself
     for _, x in ipairs(cover_blocks(meta)) do table.insert(final, x) end
