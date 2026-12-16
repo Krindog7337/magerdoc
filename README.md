@@ -10,7 +10,7 @@
 - **Format Modes**: Supports `default` (numbered `1. Judul`) and `bab` (`BAB I` + uppercase title on the next line, hidden `1.` prefix while preserving `1.1` / `STYLEREF 1` numbering, and automatic page breaks before Heading 1).
 - **Zero-Template Setup**: Automatically bootstraps a `reference.docx` from Pandoc's built-in template if none is present.
 - **Word-Ready Output**: Enables `updateFields` on open, cleans up unused/duplicate styles, merges `FirstParagraph`/`BodyText` into `Normal`, and focuses the Quick Styles Gallery on `Normal`, `Heading 1`–`4`, and `Code`.
-- **Cross-Platform Scripts**: `script.sh` (Linux/macOS) and `script.bat` (Windows), with built-in `--setup` and `--demo` commands.
+- **Cross-Platform Scripts**: `magerdoc.sh` (Linux/macOS) and `magerdoc.bat` (Windows), with built-in `--setup` and `--demo` commands.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@
 
 ### Install Prerequisites
 
-You can install dependencies automatically via `./script.sh --setup` (Linux/macOS) or `script.bat --setup` (Windows), or install them manually:
+You can install dependencies automatically via `./magerdoc.sh --setup` (Linux/macOS) or `magerdoc.bat --setup` (Windows), or install them manually:
 
 **Ubuntu / Debian** (if the apt `pandoc` package is `< 3.0`, download the latest `.deb` from [Pandoc releases](https://github.com/jgm/pandoc/releases)):
 
@@ -68,14 +68,14 @@ cd magerdoc
 Run `--setup` once to verify dependencies and download the citation styles (`src/csl/`):
 
 ```bash
-chmod +x script.sh
-./script.sh --setup
+chmod +x magerdoc.sh
+./magerdoc.sh --setup
 ```
 
 On Windows:
 
 ```bat
-script.bat --setup
+magerdoc.bat --setup
 ```
 
 ## Usage
@@ -84,22 +84,22 @@ script.bat --setup
 
 ```bash
 # Build both demos (examples/demo.md and examples/demo_bab.md)
-./script.sh --demo
+./magerdoc.sh --demo
 
 # Build a custom Markdown file
-./script.sh -i examples/demo.md -o output/demo.docx
-./script.sh --format bab -i examples/demo_bab.md -o output/demo_bab.docx
+./magerdoc.sh -i examples/demo.md -o output/demo.docx
+./magerdoc.sh --format bab -i examples/demo_bab.md -o output/demo_bab.docx
 ```
 
 ### Windows
 
 ```bat
 :: Build both demos (examples\demo.md and examples\demo_bab.md)
-script.bat --demo
+magerdoc.bat --demo
 
 :: Build a custom Markdown file
-script.bat -i examples\demo.md -o output\demo.docx
-script.bat --format bab -i examples\demo_bab.md -o output\demo_bab.docx
+magerdoc.bat -i examples\demo.md -o output\demo.docx
+magerdoc.bat --format bab -i examples\demo_bab.md -o output\demo_bab.docx
 ```
 
 ### Options
@@ -120,8 +120,8 @@ script.bat --format bab -i examples\demo_bab.md -o output\demo_bab.docx
 
 ```text
 magerdoc/
-├── script.sh                  # Linux/macOS entrypoint
-├── script.bat                 # Windows entrypoint
+├── magerdoc.sh                  # Linux/macOS entrypoint
+├── magerdoc.bat                 # Windows entrypoint
 ├── assets/
 │   └── logo.png               # Default cover logo (replace with your own)
 ├── examples/

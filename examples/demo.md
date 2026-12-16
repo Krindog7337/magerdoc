@@ -70,9 +70,9 @@ Beberapa fitur utama yang tersedia pada dokumen ini antara lain:
 
 Langkah singkat menjalankan konversi dokumen:
 
-1. Jalankan `./script.sh --setup` (Linux/macOS) atau `script.bat --setup` (Windows) satu kali untuk memeriksa dependensi dan mengunduh file CSL.
+1. Jalankan `./magerdoc.sh --setup` (Linux/macOS) atau `magerdoc.bat --setup` (Windows) satu kali untuk memeriksa dependensi dan mengunduh file CSL.
 2. Tulis dokumen Markdown dengan header YAML sesuai kebutuhan.
-3. Jalankan `./script.sh -i file.md -o output/file.docx` untuk menghasilkan dokumen Word siap pakai.
+3. Jalankan `./magerdoc.sh -i file.md -o output/file.docx` untuk menghasilkan dokumen Word siap pakai.
 
 ### Aturan Jarak Anak Pertama
 
