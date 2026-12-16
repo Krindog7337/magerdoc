@@ -5,6 +5,8 @@ daftar_isi: true
 daftar_gambar: true
 daftar_tabel: true
 daftar_kode: true
+# bibliography: assets/example/example_bib.bib
+# citation_style: apa
 ---
 
 # KATA PENGANTAR {- .center}
@@ -25,7 +27,7 @@ Dalam membuat penulisan paragraf minimal terdiri dari 3 baris dan 2 kalimat. Jik
 
 ## Latar Belakang
 
-Anak pertama harus berdekatan dengan induk mereka agar bisa menjadi panutan bagi yang lainnya. Jika anak pertama berjauhan dengan paragraph terakhir dari induk maka akan terkena konsekuensi.
+Menurut diah, fenomena campur kode di media sosial dipengaruhi oleh perkembangan teknologi dan budaya pop. Penggunaan istilah baku juga merujuk pada pedoman resmi.
 
 ## Rumusan Masalah
 
@@ -37,7 +39,7 @@ Kembali pada penjelasan awal bahwa selain anak pertama, anak kedua dan seterusny
 
 ![Arsitektur Sistem](assets/picture_placeholder.png){#fig:arsitektur}
 
-@fig:arsitektur merupakan contoh penyisipan gambar. Gambar dibungkus dengan 1 *cell table* dan diberi caption otomatis di bawahnya.
+@fig:arsitektur merupakan contoh penyisipan gambar. Gambar dibungkus dengan 1 _cell table_ dan diberi caption otomatis di bawahnya.
 
 : Hasil pengujian sistem {#tbl:pengujian}
 
@@ -66,4 +68,5 @@ int main() {
 
 # DAFTAR PUSTAKA {- .center}
 
-Menggunakan APA style …
+::: {#refs}
+:::

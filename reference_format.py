@@ -68,6 +68,11 @@ NEW_STYLES = {
     "SourceCode": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="SourceCode"><w:name w:val="Code"/><w:basedOn w:val="Normal"/><w:link w:val="VerbatimChar"/><w:uiPriority w:val="10"/><w:qFormat/>
 <w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/></w:pPr>
 <w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/></w:rPr></w:style>""",
+    "Bibliography": f"""<w:style w:type="paragraph" w:styleId="Bibliography"><w:name w:val="Bibliography"/><w:basedOn w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
+<w:pPr><w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/><w:ind w:left="720" w:hanging="720"/><w:jc w:val="both"/></w:pPr>
+<w:rPr>{TNR}<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:style>""",
+    "Hyperlink": """<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:basedOn w:val="DefaultParagraphFont"/><w:uiPriority w:val="99"/><w:semiHidden/>
+<w:rPr><w:color w:val="000000"/><w:u w:val="none"/></w:rPr></w:style>""",
     # unnumbered level-1 heading (e.g. `# DAFTAR PUSTAKA {-}`): same as Heading1 without number or indent
     "Heading1Unnumbered": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="Heading1Unnumbered"><w:name w:val="Heading 1 Unnumbered"/><w:basedOn w:val="Heading1"/><w:next w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:numPr><w:numId w:val="0"/></w:numPr><w:ind w:left="0" w:hanging="0"/></w:pPr></w:style>""",

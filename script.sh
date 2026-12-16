@@ -174,6 +174,7 @@ echo "[2/3] Converting Markdown to DOCX..."
 pandoc "$INPUT" \
   --reference-doc="$TMP_REF" \
   --lua-filter="$LUA_FILTER" \
+  --citeproc \
   --resource-path="$RESOURCE_PATH" \
   -M "format=$FORMAT" \
   "$HIGHLIGHT_FLAG" \

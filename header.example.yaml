@@ -43,4 +43,15 @@ daftar_tabel: true
 daftar_tabel_title: "DAFTAR TABEL"
 daftar_kode: true
 daftar_kode_title: "DAFTAR KODE PROGRAM"
+
+
+# Bibliography & Citation (synced automatically via Pandoc --citeproc)
+
+# Uncomment the following line to enable bibliography
+# bibliography: "assets/example/example_bib.bib"
+
+# citation_style: "apa" # apa | mla | chicago-note | chicago-author-date | harvard | ieee
+# csl: "csl/apa.csl"             # optional custom .csl file path (overrides citation_style)
+# link-citations: true # make in-text citations clickable links to the bibliography
+# nocite: "@*" # uncomment to include uncited entries from bibliography.bib
 ---

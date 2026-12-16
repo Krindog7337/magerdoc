@@ -123,6 +123,31 @@ int main() { return 0; }
 
 The filter wraps the caption label + number in a Word bookmark and turns `@id` into a clickable `REF` field (`Gambar 1.1`, `Tabel 1.1`, `Kode Program 1.1`).
 
+### Bibliography & Citations
+
+Add `bibliography:` and `citation_style:` in your YAML frontmatter (or `header.example.yaml`):
+
+```yaml
+---
+bibliography: bibliography.bib
+citation_style: apa   # apa | mla | chicago-note | chicago-author-date | harvard | ieee
+---
+```
+
+Cite entries in Markdown using `@key` or `[@key]`, and place `::: {#refs} :::` under `# DAFTAR PUSTAKA {-}`:
+
+```markdown
+Menurut @pratiwi_campur_2026, alih kode sering terjadi [@gloria_wiryajaya_pergeseran_2024].
+
+# DAFTAR PUSTAKA {-}
+
+::: {#refs}
+:::
+```
+
+- **Syncing**: Pandoc `--citeproc` generates both in-text citations and the bibliography from the same `.bib` + `.csl` source—only cited entries appear (unless `nocite: "@*"` is set), and re-running the script updates numbering/sorting automatically.
+- **Supported styles** (bundled in `csl/`): `apa`, `mla`, `chicago-note` (Notes-Bibliography), `chicago-author-date`, `harvard`, `ieee` (or set `csl: path/to/custom.csl`).
+
 ## What works now
 
 - Cover page (`title`, `cover`, `logo`, `supervisor`, `students`, `program`, `faculty`, `university`, `year`, `cover_footer`)
@@ -134,6 +159,7 @@ The filter wraps the caption label + number in a Word bookmark and turns `@id` i
 - Centered images in 1×1 table with automatic vertical image max-height (`17cm`)
 - Code blocks in 1×1 table (`Code` style, line wrapping enabled, `Kode_Program` `SEQ` identifier)
 - Cross-references for images, tables, and code blocks (`{#id}` + `@id`)
+- Bibliography & citations via `--citeproc` (`apa`, `mla`, `chicago-note`, `chicago-author-date`, `harvard`, `ieee`)
 - Word `updateFields` on open and style cleanup (`Normal`, `Heading 1`–`4`, and `Code` in Quick Styles Gallery)
 
 ## Things to do
@@ -141,4 +167,3 @@ The filter wraps the caption label + number in a Word bookmark and turns `@id` i
 - Custom table column widths
 - Multiple images in one table
 - Equation with proper style
-- Bibliography with proper style

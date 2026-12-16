@@ -248,7 +248,7 @@ if not errorlevel 1 set "HIGHLIGHT_FLAG=--syntax-highlighting=none"
 set "RESOURCE_PATH=%INPUT_DIR%;%SCRIPT_DIR%;%SCRIPT_DIR%\assets"
 
 echo [2/3] Converting Markdown to DOCX...
-pandoc "%INPUT%" --reference-doc="%TMP_REF%" --lua-filter="%LUA_FILTER%" --resource-path="%RESOURCE_PATH%" -M "format=%FORMAT%" %HIGHLIGHT_FLAG% -o "%OUTPUT%"
+pandoc "%INPUT%" --reference-doc="%TMP_REF%" --lua-filter="%LUA_FILTER%" --citeproc --resource-path="%RESOURCE_PATH%" -M "format=%FORMAT%" %HIGHLIGHT_FLAG% -o "%OUTPUT%"
 if errorlevel 1 goto :fail
 
 echo [3/3] Post-processing list indentation...

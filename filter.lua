@@ -368,6 +368,25 @@ local function to_roman(n)
   return table.concat(res)
 end
 
+local CSL_MAP = {
+  apa                       = "apa.csl",
+  mla                       = "mla.csl",
+  chicago                   = "chicago-note.csl",
+  ["chicago-note"]          = "chicago-note.csl",
+  ["chicago-notes-bibliography"] = "chicago-note.csl",
+  ["chicago-author-date"]   = "chicago-author-date.csl",
+  harvard                   = "harvard.csl",
+  ieee                      = "ieee.csl",
+}
+
+local function resolve_csl(style_name)
+  local key = style_name:lower():gsub("%s+", "-")
+  local fname = CSL_MAP[key]
+  if not fname then return style_name end
+  local script_dir = (PANDOC_SCRIPT_FILE and PANDOC_SCRIPT_FILE:match("^(.*[/\\])")) or ""
+  return script_dir .. "csl/" .. fname
+end
+
 ------------------------------------------------------------------- main
 -- one empty paragraph in Normal style
 local SPACER = [[<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr></w:p>]]
@@ -403,6 +422,13 @@ function Pandoc(doc)
     else
       io.stderr:write("Warning: header file not found: " .. header_file .. "\n")
     end
+  end
+  local cit_style = mstr(doc.meta.citation_style)
+  if cit_style and cit_style ~= "" and doc.meta.csl == nil then
+    doc.meta.csl = pandoc.MetaString(resolve_csl(cit_style))
+  end
+  if doc.meta.bibliography ~= nil and doc.meta["link-citations"] == nil then
+    doc.meta["link-citations"] = true
   end
 
   local function push(b)
