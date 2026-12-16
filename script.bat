@@ -238,9 +238,9 @@ rem ------------------------------------------------------------------
 set "TMP_REF=%TEMP%\md_to_penda_ref_%RANDOM%_%RANDOM%.docx"
 
 echo [1/3] Patching reference styles...
-if "%FORMAT_EXPLICIT%"=="0" (
-  for /f "usebackq delims=" %%F in (`%PYTHON_CMD% -c "import re,sys; t=open(sys.argv[1],encoding='utf8',errors='ignore').read(4096); m=re.match(r'^---\r?\n(.*?)\r?\n---',t,re.S); f=re.search(r'^\s*format\s*:\s*[\"\x27]?([A-Za-z0-9_-]+)[\"\x27]?\s*(?:#.*)?$',m.group(1),re.M) if m else None; print(f.group(1).lower()) if f else None" "%INPUT%"`) do set "FORMAT=%%F"
-)
+if "%FORMAT_EXPLICIT%"=="1" goto :skip_detect
+for /f "usebackq delims=" %%F in (`%PYTHON_CMD% "%REF_SCRIPT%" --detect-format "%INPUT%"`) do set "FORMAT=%%F"
+:skip_detect
 set "REF_FLAG="
 if /I "%FORMAT%"=="bab" set "REF_FLAG=--bab"
 %PYTHON_CMD% "%REF_SCRIPT%" %REF_FLAG% "%REF_DOC%" "%TMP_REF%"

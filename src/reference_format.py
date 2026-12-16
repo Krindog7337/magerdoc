@@ -219,8 +219,22 @@ def patch_bab_heading1_numbering(numbering_xml: str) -> str:
     return pat.sub(repl, numbering_xml, count=1)
 
 
+def detect_format(md_path: str) -> str:
+    with open(md_path, encoding="utf8", errors="ignore") as f:
+        txt = f.read(4096)
+    m = re.match(r"^---\r?\n(.*?)\r?\n---", txt, re.S)
+    if m:
+        fm = re.search(r'^\s*format\s*:\s*["\']?([A-Za-z0-9_-]+)["\']?\s*(?:#.*)?$', m.group(1), re.M)
+        if fm:
+            return fm.group(1).lower()
+    return "default"
+
+
 def main() -> None:
     args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "--detect-format":
+        print(detect_format(args[1]))
+        return
     bab_mode = False
     if "--bab" in args:
         bab_mode = True
