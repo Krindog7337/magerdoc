@@ -12,6 +12,7 @@ REF_SCRIPT="$SCRIPT_DIR/src/reference_format.py"
 POST_SCRIPT="$SCRIPT_DIR/src/postprocess.py"
 UPDATE_REF=0
 FORMAT="default"
+FORMAT_EXPLICIT=0
 
 usage() {
   cat <<EOF
@@ -70,6 +71,7 @@ while [[ $# -gt 0 ]]; do
     --format)
       [[ $# -ge 2 && -n "$2" ]] || die "Missing value for $1"
       FORMAT="$2"
+      FORMAT_EXPLICIT=1
       shift 2
       ;;
     --update-reference)
@@ -153,6 +155,19 @@ TMP_REF="$(mktemp "${TMPDIR:-/tmp}/md_to_penda_ref_XXXXXX.docx")"
 trap 'rm -f -- "$TMP_REF"' EXIT
 
 echo "[1/3] Patching reference styles..."
+if [[ "$FORMAT_EXPLICIT" -eq 0 ]]; then
+  DETECTED_FMT="$("$PYTHON_BIN" -c '
+import re, sys
+txt = open(sys.argv[1], encoding="utf8", errors="ignore").read(4096)
+m = re.match(r"^---\r?\n(.*?)\r?\n---", txt, re.S)
+if m:
+    fm = re.search(r"^\s*format\s*:\s*[\"\x27]?([A-Za-z0-9_-]+)[\"\x27]?\s*(?:#.*)?$", m.group(1), re.M)
+    if fm: print(fm.group(1).lower())
+' "$INPUT")"
+  if [[ -n "$DETECTED_FMT" ]]; then
+    FORMAT="$DETECTED_FMT"
+  fi
+fi
 REF_ARGS=()
 if [[ "$FORMAT" == "bab" ]]; then
   REF_ARGS+=(--bab)
@@ -171,14 +186,19 @@ INPUT_DIR="$(cd -- "$(dirname -- "$INPUT")" && pwd)"
 RESOURCE_PATH="$INPUT_DIR:$SCRIPT_DIR:$SCRIPT_DIR/assets:$SCRIPT_DIR/examples"
 
 echo "[2/3] Converting Markdown to DOCX..."
-pandoc "$INPUT" \
-  --reference-doc="$TMP_REF" \
-  --lua-filter="$LUA_FILTER" \
-  --citeproc \
-  --resource-path="$RESOURCE_PATH" \
-  -M "format=$FORMAT" \
-  "$HIGHLIGHT_FLAG" \
+PANDOC_ARGS=(
+  "$INPUT"
+  --reference-doc="$TMP_REF"
+  --lua-filter="$LUA_FILTER"
+  --citeproc
+  --resource-path="$RESOURCE_PATH"
+  "$HIGHLIGHT_FLAG"
   -o "$OUTPUT"
+)
+if [[ "$FORMAT_EXPLICIT" -eq 1 ]]; then
+  PANDOC_ARGS+=(-M "format=$FORMAT")
+fi
+pandoc "${PANDOC_ARGS[@]}"
 
 echo "[3/3] Post-processing list indentation..."
 "$PYTHON_BIN" "$POST_SCRIPT" "$OUTPUT"

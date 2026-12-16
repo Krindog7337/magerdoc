@@ -13,6 +13,7 @@ set "REF_SCRIPT=%SCRIPT_DIR%\src\reference_format.py"
 set "POST_SCRIPT=%SCRIPT_DIR%\src\postprocess.py"
 set "UPDATE_REF=0"
 set "FORMAT=default"
+set "FORMAT_EXPLICIT=0"
 
 :parse_args
 if "%~1"=="" goto :args_done
@@ -108,6 +109,7 @@ if /I "%~1"=="--format" (
     exit /b 1
   )
   set "FORMAT=%~2"
+  set "FORMAT_EXPLICIT=1"
   shift
   shift
   goto :parse_args
@@ -231,6 +233,9 @@ rem ------------------------------------------------------------------
 set "TMP_REF=%TEMP%\md_to_penda_ref_%RANDOM%_%RANDOM%.docx"
 
 echo [1/3] Patching reference styles...
+if "%FORMAT_EXPLICIT%"=="0" (
+  for /f "usebackq delims=" %%F in (`%PYTHON_CMD% -c "import re,sys; t=open(sys.argv[1],encoding='utf8',errors='ignore').read(4096); m=re.match(r'^---\r?\n(.*?)\r?\n---',t,re.S); f=re.search(r'^\s*format\s*:\s*[\"\x27]?([A-Za-z0-9_-]+)[\"\x27]?\s*(?:#.*)?$',m.group(1),re.M) if m else None; print(f.group(1).lower()) if f else None" "%INPUT%"`) do set "FORMAT=%%F"
+)
 set "REF_FLAG="
 if /I "%FORMAT%"=="bab" set "REF_FLAG=--bab"
 %PYTHON_CMD% "%REF_SCRIPT%" %REF_FLAG% "%REF_DOC%" "%TMP_REF%"
@@ -248,7 +253,9 @@ if not errorlevel 1 set "HIGHLIGHT_FLAG=--syntax-highlighting=none"
 set "RESOURCE_PATH=%INPUT_DIR%;%SCRIPT_DIR%;%SCRIPT_DIR%\assets;%SCRIPT_DIR%\examples"
 
 echo [2/3] Converting Markdown to DOCX...
-pandoc "%INPUT%" --reference-doc="%TMP_REF%" --lua-filter="%LUA_FILTER%" --citeproc --resource-path="%RESOURCE_PATH%" -M "format=%FORMAT%" %HIGHLIGHT_FLAG% -o "%OUTPUT%"
+set "FORMAT_ARG="
+if "%FORMAT_EXPLICIT%"=="1" set "FORMAT_ARG=-M format=%FORMAT%"
+pandoc "%INPUT%" --reference-doc="%TMP_REF%" --lua-filter="%LUA_FILTER%" --citeproc --resource-path="%RESOURCE_PATH%" %FORMAT_ARG% %HIGHLIGHT_FLAG% -o "%OUTPUT%"
 if errorlevel 1 goto :fail
 
 echo [3/3] Post-processing list indentation...

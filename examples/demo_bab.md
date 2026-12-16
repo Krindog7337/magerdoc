@@ -9,13 +9,13 @@ daftar_kode: true
 # citation_style: apa
 ---
 
-# KATA PENGANTAR
+# KATA PENGANTAR {- .center}
 
 Puji syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa karena atas rahmat dan karunia-Nya, laporan ini dapat diselesaikan dengan baik dan tepat waktu. Penulis juga mengucapkan terima kasih kepada dosen pembimbing serta seluruh pihak yang telah membantu penyusunan laporan ini, dan pada dokumen Markdown bagian ini ditulis dengan `# KATA PENGANTAR {- .center}` agar tidak bernomor serta rata tengah.
 
 Dalam mengetik isi paragraf di file `.md`, penulis cukup memisahkan setiap paragraf dengan satu baris kosong (`Enter` dua kali) tanpa menambahkan `Tab` ataupun spasi manual di awal baris. Sistem akan otomatis menerapkan gaya `Normal` berupa font Times New Roman 12pt, spasi 1,5, rata kiri-kanan (_justify_), serta indentasi baris pertama sebesar 1,5 cm.
 
-# ABSTRAK
+# ABSTRAK {- .center}
 
 Laporan ini merupakan contoh penerapan sistem konversi Markdown ke Word (`.docx`) sesuai format penulisan tugas dan laporan akademik di Program Studi Sarjana Teknologi Informasi, Universitas Udayana. Seluruh bagian awal sebelum bab pertama, seperti Kata Pengantar, Abstrak, Daftar Isi, Daftar Gambar, Daftar Tabel, dan Daftar Kode Program, ditempatkan otomatis pada bagian penomoran halaman Romawi kecil (`i`, `ii`, `iii`, dan seterusnya).
 
