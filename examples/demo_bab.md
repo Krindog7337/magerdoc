@@ -1,35 +1,78 @@
 ---
+# External header template (optional; keys set here override header.example.yaml)
 header: header.example.yaml
+
+# Format mode: default (1. Judul) | bab (BAB I + UPPERCASE title + page break)
 format: bab
+
+# Cover & front-matter toggles
+cover: true
 daftar_isi: true
+daftar_isi_title: "DAFTAR ISI"
 daftar_gambar: true
+daftar_gambar_title: "DAFTAR GAMBAR"
 daftar_tabel: true
+daftar_tabel_title: "DAFTAR TABEL"
 daftar_kode: true
-# bibliography: example_bib.bib
-# citation_style: apa
+daftar_kode_title: "DAFTAR KODE PROGRAM"
+
+# Bibliography & citation (synced via Pandoc --citeproc)
+bibliography: example_bib.bib
+citation_style: apa # apa | mla | chicago-note | chicago-author-date | harvard | ieee
+link-citations: true
+# csl: "src/csl/apa.csl"   # custom .csl path (overrides citation_style)
+# nocite: "@*"             # include uncited entries from bibliography
+
+# Optional cover overrides (already defined in header.example.yaml):
+# title: "Judul Laporan \n Akhir Semester"
+# logo: "assets/logo.png"
+# supervisor: "Dr. Nama Dosen, S.T., M.T."
+# students:
+#   - name: "Nama Mahasiswa 1"
+#     nim: "2405551001"
+# program: "PROGRAM STUDI"
+# faculty: "FAKULTAS"
+# university: "UNIVERSITAS"
+# year: "2026"
+# cover_footer:
+#   - "BARIS SATU"
 ---
 
 # KATA PENGANTAR {- .center}
 
-Puji syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa karena atas rahmat dan karunia-Nya, laporan ini dapat diselesaikan dengan baik dan tepat waktu. Penulis juga mengucapkan terima kasih kepada dosen pembimbing serta seluruh pihak yang telah membantu penyusunan laporan ini, dan pada dokumen Markdown bagian ini ditulis dengan `# KATA PENGANTAR {- .center}` agar tidak bernomor serta rata tengah.
+Puji syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa karena atas rahmat dan karunia-Nya, laporan ini dapat diselesaikan dengan baik dan tepat waktu. Penulis juga mengucapkan terima kasih kepada dosen pembimbing serta seluruh pihak yang telah membantu selama penyusunan laporan ini, dan pada dokumen Markdown bagian ini ditulis dengan `# KATA PENGANTAR {- .center}` agar tidak bernomor serta rata tengah.
 
 Dalam mengetik isi paragraf di file `.md`, penulis cukup memisahkan setiap paragraf dengan satu baris kosong (`Enter` dua kali) tanpa menambahkan `Tab` ataupun spasi manual di awal baris. Sistem akan otomatis menerapkan gaya `Normal` berupa font Times New Roman 12pt, spasi 1,5, rata kiri-kanan (_justify_), serta indentasi baris pertama sebesar 1,5 cm.
 
+\newpage
+
 # ABSTRAK {- .center}
 
-Laporan ini merupakan contoh penerapan sistem konversi Markdown ke Word (`.docx`) sesuai format penulisan tugas dan laporan akademik di Program Studi Sarjana Teknologi Informasi, Universitas Udayana. Seluruh bagian awal sebelum bab pertama, seperti Kata Pengantar, Abstrak, Daftar Isi, Daftar Gambar, Daftar Tabel, dan Daftar Kode Program, ditempatkan otomatis pada bagian penomoran halaman Romawi kecil (`i`, `ii`, `iii`, dan seterusnya).
+Laporan ini merupakan contoh penerapan **magerdoc**, sistem konversi Markdown ke Word (`.docx`) untuk mengotomatisasi pemformatan laporan akademik. Seluruh bagian awal sebelum bab pertama, seperti Kata Pengantar, Abstrak, Daftar Isi, Daftar Gambar, Daftar Tabel, dan Daftar Kode Program, ditempatkan otomatis pada bagian penomoran halaman Romawi kecil (`i`, `ii`, `iii`, dan seterusnya).
 
-Untuk membuat judul tidak bernomor pada level satu, cukup tambahkan `{-}` atau `{- .center}` di akhir baris heading pada file `.md`. Penomoran halaman Arab (`1`, `2`, `3`, dan seterusnya) akan dimulai ulang secara otomatis dari halaman pertama Bab I tanpa perlu mengatur _section break_ secara manual di Microsoft Word.
+Untuk membuat judul tidak bernomor pada level satu, cukup tambahkan `{-}` (rata kiri) atau `{- .center}` (rata tengah) di akhir baris heading pada file `.md`. Penomoran halaman Arab (`1`, `2`, `3`, dan seterusnya) akan dimulai ulang secara otomatis dari halaman pertama bab pertama tanpa perlu mengatur _section break_ secara manual di Microsoft Word.
 
-**Kata Kunci:** Markdown, Pandoc, Otomatisasi Dokumen, Laporan Akademik.
+**Kata Kunci:** magerdoc, Markdown, Pandoc, Otomatisasi Dokumen, Laporan Akademik.
 
 # Pendahuluan
 
-Setiap paragraf isi laporan minimal terdiri atas tiga baris dan dua kalimat agar pembahasan tersusun utuh dan tidak terpotong terlalu pendek. Apabila judul bab atau satu baris penjelasan tertinggal di bagian bawah halaman, Anda dapat menambahkan `\newpage` pada baris tersendiri di file `.md` untuk memindahkan bagian tersebut ke halaman baru. Pada mode `bab`, setiap heading level satu (`#`) otomatis dimulai pada halaman baru dengan format `BAB <ROMAWI>` di baris pertama dan judul huruf kapital pada baris kedua.
+Setiap paragraf isi laporan minimal terdiri atas tiga baris dan dua kalimat agar pembahasan tersusun utuh dan tidak terpotong terlalu pendek. Apabila judul bab atau satu baris penjelasan tertinggal di bagian bawah halaman, Anda dapat menambahkan `\newpage` pada baris tersendiri di file `.md` untuk memindahkan bagian tersebut ke halaman baru. Pada mode `default` heading level satu memakai nomor `1.`, sedangkan pada mode `bab` setiap heading level satu otomatis dimulai pada halaman baru dengan format `BAB <ROMAWI>` dan judul huruf kapital.
 
 ## Aturan Penulisan di Markdown
 
 Saat mengetik di file `.md`, penulis tidak perlu menuliskan angka bab maupun subbab secara manual seperti `1.1` atau `BAB I` karena seluruh penomoran sudah ditangani otomatis oleh template. Cukup gunakan tanda pagar `#` untuk bab utama, `##` untuk subjudul tingkat pertama, `###` untuk subjudul tingkat kedua, serta `####` untuk subjudul tingkat ketiga (`1.1.1.1`). Selain itu, biarkan seluruh paragraf rata kiri pada editor teks tanpa menekan `Tab` di awal kalimat agar indentasi 1,5 cm tetap konsisten di hasil `.docx`.
+
+Beberapa fitur utama yang tersedia pada dokumen ini antara lain:
+
+- Penomoran halaman otomatis (sampul tanpa nomor, bagian awal Romawi kecil, isi utama Arab dari 1).
+- Pembuatan otomatis `DAFTAR ISI`, `DAFTAR GAMBAR`, `DAFTAR TABEL`, dan `DAFTAR KODE PROGRAM`.
+- Referensi silang otomatis untuk gambar, tabel, kode program, dan persamaan matematika.
+
+Langkah singkat menjalankan konversi dokumen:
+
+1. Jalankan `./script.sh --setup` (Linux/macOS) atau `script.bat --setup` (Windows) satu kali untuk memeriksa dependensi dan mengunduh file CSL.
+2. Tulis dokumen Markdown dengan header YAML sesuai kebutuhan.
+3. Jalankan `./script.sh -i file.md -o output/file.docx` untuk menghasilkan dokumen Word siap pakai.
 
 ### Aturan Jarak Anak Pertama
 
@@ -45,11 +88,17 @@ Apabila pembahasan membutuhkan rincian lebih dalam hingga empat tingkat, penulis
 
 # Tinjauan Pustaka
 
-Sebelum menyisipkan gambar, tabel, maupun kode program, berikan terlebih dahulu paragraf pengantar singkat agar pembaca memahami konteks elemen tersebut. Pada bagian ini, penyisipan gambar cukup ditulis dengan sintaks Markdown `![Judul Gambar](path){#id}` pada baris tersendiri, maka filter akan membungkus gambar ke dalam tabel satu sel rata tengah serta memberi jarak satu baris di atasnya. Contoh hasil penyisipan gambar yang dirujuk secara otomatis dapat dilihat pada @fig:arsitektur.
+Menurut @pratiwi_campur_2026, fenomena campur kode di media sosial dipengaruhi oleh perkembangan teknologi dan budaya pop [@gloria_wiryajaya_pergeseran_2024]. Penggunaan istilah baku dalam penulisan laporan ilmiah juga merujuk pada pedoman kebahasaan resmi [@badan_pengembangan_dan_pembinaan_bahasa_kbbi_2026; @mulyaningsih_mangkus_nodate]. Seluruh sitasi tersebut disinkronkan otomatis dengan bagian Daftar Pustaka di akhir dokumen melalui `--citeproc`.
 
-![Arsitektur Sistem](picture_placeholder.png){#fig:arsitektur}
+Sebelum menyisipkan gambar, tabel, maupun kode program, berikan terlebih dahulu paragraf pengantar singkat agar pembaca memahami konteks elemen tersebut. Penyisipan gambar cukup ditulis dengan sintaks Markdown `![Judul Gambar](path){#id}` pada baris tersendiri, maka filter akan membungkus gambar ke dalam tabel satu sel rata tengah serta memberi jarak satu baris di atasnya. Contoh gambar berorientasi horizontal dapat dilihat pada @fig:diagram-h, sedangkan gambar vertikal yang dibatasi tinggi maksimalnya (`17 cm`) ditunjukkan pada @fig:diagram-v.
 
-@fig:arsitektur merupakan contoh penyisipan gambar yang dirujuk menggunakan `@fig:arsitektur` di dalam teks tanpa mengetik nomor `Gambar 2.1` secara manual. Untuk gambar berorientasi vertikal atau sangat tinggi, filter otomatis membatasi tinggi maksimalnya agar gambar beserta _caption_ di bawahnya tetap muat dalam satu halaman. Pastikan baris `![...](...)` dipisahkan satu baris kosong dari paragraf sebelum dan sesudahnya agar dikenali sebagai gambar blok, bukan gambar _inline_.
+![Diagram Alur Horizontal](image_example_h.png){#fig:diagram-h}
+
+@fig:diagram-h merupakan contoh gambar horizontal yang diskalakan otomatis mengikuti lebar teks (`13,5 cm`) dan dirujuk menggunakan `@fig:diagram-h` tanpa mengetik nomor manual. Pastikan baris `![...](...)` dipisahkan satu baris kosong dari paragraf sebelum dan sesudahnya agar dikenali sebagai gambar blok, bukan gambar _inline_.
+
+![Diagram Alur Vertikal](image_example_v.png){#fig:diagram-v}
+
+@fig:diagram-v merupakan contoh gambar berorientasi vertikal; filter otomatis membaca dimensi berkas gambar dan membatasi tingginya maksimal `17 cm` secara proporsional agar gambar beserta _caption_ di bawahnya tetap muat dalam satu halaman.
 
 Selanjutnya, untuk menyisipkan tabel di Markdown cukup tuliskan baris _caption_ `: Judul Tabel {#id}` di atas tabel pipa standar. Filter otomatis menempatkan _caption_ tabel di sebelah kiri atas, mengatur baris agar tidak terpotong di tengah pergantian halaman (`cantSplit`), serta menambahkan jarak `12pt` pada paragraf pertama tepat setelah tabel. Contoh penyisipan tabel dan perujukannya ditunjukkan pada @tbl:pengujian.
 
@@ -94,7 +143,9 @@ Apabila suatu persamaan hanya berfungsi sebagai penjelas dan tidak perlu diberi 
 
 $$f(x) = f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^2 + \frac{f'''(a)}{3!}(x - a)^3 + \cdots$$
 
-Persamaan di atas merupakan contoh persamaan deret Taylor dengan gaya `Equation` yang dipisahkan satu baris kosong dari paragraf sebelum dan sesudahnya di file `.md`. Apabila suatu bagian perlu memakai sitasi pustaka otomatis, cukup aktifkan `bibliography:` dan `citation_style:` pada header YAML lalu kutip kunci pustaka dengan `@kunci` atau `[@kunci]`. Dengan demikian, seluruh isi sitasi dan daftar pustaka di bawah ini akan selalu sinkron saat skrip dijalankan ulang.
+Persamaan di atas merupakan contoh persamaan deret Taylor dengan gaya `Equation` yang dipisahkan satu baris kosong dari paragraf sebelum dan sesudahnya di file `.md`. Di bawah ini ditambahkan `\newpage` agar Daftar Pustaka selalu dimulai pada halaman baru baik pada mode `default` maupun `bab`.
+
+\newpage
 
 # DAFTAR PUSTAKA {- .center}
 

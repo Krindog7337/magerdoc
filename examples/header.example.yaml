@@ -20,9 +20,9 @@ students:
     nim: "2405551002"
 
 # Cover footer (default 4 lines: program, faculty, university, year)
-program: "PROGRAM STUDI SARJANA TEKNOLOGI INFORMASI"
-faculty: "FAKULTAS TEKNIK"
-university: "UNIVERSITAS UDAYANA"
+program: "PROGRAM STUDI"
+faculty: "FAKULTAS"
+university: "UNIVERSITAS"
 year: "2026"
 
 # Optional custom footer: overrides `program`, `faculty`, `university`, and `year` (up to 4 lines, or a single string)

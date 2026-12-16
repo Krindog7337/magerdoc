@@ -444,7 +444,14 @@ local function resolve_csl(style_name)
   local fname = CSL_MAP[key]
   if not fname then return style_name end
   local script_dir = (PANDOC_SCRIPT_FILE and PANDOC_SCRIPT_FILE:match("^(.*[/\\])")) or ""
-  return script_dir .. "csl/" .. fname
+  local path = script_dir .. "csl/" .. fname
+  local f = io.open(path, "r")
+  if f then
+    f:close()
+    return path
+  end
+  io.stderr:write("Warning: CSL file not found (" .. path .. "). Run --setup to download CSL styles; using Pandoc default.\n")
+  return nil
 end
 
 ------------------------------------------------------------------- main
@@ -485,7 +492,24 @@ function Pandoc(doc)
   end
   local cit_style = mstr(doc.meta.citation_style)
   if cit_style and cit_style ~= "" and doc.meta.csl == nil then
-    doc.meta.csl = pandoc.MetaString(resolve_csl(cit_style))
+    local resolved = resolve_csl(cit_style)
+    if resolved then
+      doc.meta.csl = pandoc.MetaString(resolved)
+    end
+  end
+  local bib_path = mstr(doc.meta.bibliography)
+  if bib_path and bib_path ~= "" then
+    local bf = io.open(bib_path, "r")
+    if bf then
+      bf:close()
+    elseif PANDOC_STATE and PANDOC_STATE.input_files and PANDOC_STATE.input_files[1] then
+      local dir = PANDOC_STATE.input_files[1]:match("^(.*[/\\])") or ""
+      local bf2 = io.open(dir .. bib_path, "r")
+      if bf2 then
+        bf2:close()
+        doc.meta.bibliography = pandoc.MetaString(dir .. bib_path)
+      end
+    end
   end
   if doc.meta.bibliography ~= nil and doc.meta["link-citations"] == nil then
     doc.meta["link-citations"] = true
@@ -494,6 +518,15 @@ function Pandoc(doc)
   local function push(b)
     table.insert(out, b)
     last_is_spacer = false
+  end
+  -- never stack two page breaks
+  local function push_page_break()
+    local prev = out[#out]
+    if prev and prev.t == "RawBlock" and prev.format == "openxml"
+        and (prev.text == PAGE_BREAK or prev.text == FRONT_SECT_BREAK) then
+      return
+    end
+    push(page_break())
   end
   -- never stack two spacers
   local function spacer()
@@ -530,7 +563,7 @@ function Pandoc(doc)
           front_inserted = true
           local fm = front_matter_blocks(doc.meta)
           if #fm > 0 then
-            if #out > 0 then push(page_break()) end
+            if #out > 0 then push_page_break() end
             for _, x in ipairs(fm) do push(x) end
             last_level = nil
             inserted_fm_here = true
@@ -538,7 +571,7 @@ function Pandoc(doc)
         end
       end
       if bab_mode and blk.level == 1 and #out > 0 and not inserted_fm_here then
-        push(page_break())
+        push_page_break()
         last_level = nil
       end
       -- blank line BEFORE a header unless it is a child (deeper) of the previous header:
@@ -640,11 +673,11 @@ function Pandoc(doc)
       after_table = true
 
     elseif blk.t == "RawBlock" and is_tex_newpage(blk.format, blk.text) then
-      push(page_break())
+      push_page_break()
       last_level = nil
 
     elseif blk.t == "Para" and extract_single_newpage(blk.content) then
-      push(page_break())
+      push_page_break()
       last_level = nil
 
     elseif blk.t == "BulletList" or blk.t == "OrderedList" then
