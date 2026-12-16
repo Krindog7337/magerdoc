@@ -676,8 +676,47 @@ function Pandoc(doc)
       out[idx] = blk:walk(resolve_cite)
     end
   end
+local function normalize_title_newlines(title_meta)
+  if not title_meta then return nil end
+  local mtype = pandoc.utils.type(title_meta)
+  local inlines = {}
+  if mtype == "string" or title_meta.t == "MetaString" then
+    inlines = { pandoc.Str(pandoc.utils.stringify(title_meta)) }
+  elseif mtype == "Blocks" or title_meta.t == "MetaBlocks" then
+    for i, blk in ipairs(title_meta) do
+      if i > 1 then table.insert(inlines, pandoc.LineBreak()) end
+      if blk.content then
+        for _, il in ipairs(blk.content) do table.insert(inlines, il) end
+      end
+    end
+  elseif mtype == "Inlines" or title_meta.t == "MetaInlines" then
+    for _, il in ipairs(title_meta) do table.insert(inlines, il) end
+  else
+    return title_meta
+  end
+
+  local out = {}
+  for _, il in ipairs(inlines) do
+    if il.t == "SoftBreak" then
+      table.insert(out, pandoc.LineBreak())
+    elseif il.t == "Str" and (il.text:find("\\n", 1, true) or il.text:find("\n", 1, true)) then
+      local s = il.text:gsub("\\n", "\n")
+      local first = true
+      for part in (s .. "\n"):gmatch("([^\n]*)\n") do
+        if not first then table.insert(out, pandoc.LineBreak()) end
+        first = false
+        if part ~= "" then table.insert(out, pandoc.Str(part)) end
+      end
+    else
+      table.insert(out, il)
+    end
+  end
+  return pandoc.MetaInlines(out)
+end
+
   local final = {}
   local meta = doc.meta
+  meta.title = normalize_title_newlines(meta.title)
   local use_cover = (meta.cover ~= false)
   if use_cover and (meta.students or meta.supervisor) then
     meta.author = nil                      -- cover prints the names itself

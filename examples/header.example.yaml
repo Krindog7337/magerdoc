@@ -1,6 +1,6 @@
 ---
 # Document title (rendered by Pandoc in "Title" style: 14pt, bold, uppercase, centered)
-title: "Judul Laporan"
+title: "Judul Laporan \n Akhir Semester 3"
 
 # Enable/disable cover page generation (cover is shown when `students` or `supervisor` is set)
 cover: true
