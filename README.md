@@ -147,6 +147,24 @@ Menurut @pratiwi_campur_2026, alih kode sering terjadi [@gloria_wiryajaya_perges
 
 - **Syncing**: Pandoc `--citeproc` generates both in-text citations and the bibliography from the same `.bib` + `.csl` source—only cited entries appear (unless `nocite: "@*"` is set), and re-running the script updates numbering/sorting automatically.
 - **Supported styles** (bundled in `csl/`): `apa`, `mla`, `chicago-note` (Notes-Bibliography), `chicago-author-date`, `harvard`, `ieee` (or set `csl: path/to/custom.csl`).
+- Citation and bibliography links keep `Hyperlink` black without underline.
+
+### Equations
+
+Both inline (`$...$`) and display (`$$...$$`) equations are supported and formatted with `Cambria Math`:
+
+```markdown
+Inline math $a^2 + b^2 = c^2$ inside a paragraph.
+
+Unnumbered centered display equation:
+
+$$f(x) = f(a) + f'(a)(x - a) + \cdots$$
+
+Numbered display equations (using Pandoc `{#...}` outside `$$` or LaTeX `\label{...}` inside `$$`), referenced via `@eq:persamaan` / `@eq:persamaan2`:
+
+$$a^2 + b^2 = c^2 \label{eq:persamaan}$$
+$$a^2 + b^2 = c^2$$ {#eq:persamaan2}
+```
 
 ## What works now
 
@@ -158,12 +176,12 @@ Menurut @pratiwi_campur_2026, alih kode sering terjadi [@gloria_wiryajaya_perges
 - Tables with top-left caption, `12pt` post-table paragraph spacing, and `cantSplit` rows
 - Centered images in 1×1 table with automatic vertical image max-height (`17cm`)
 - Code blocks in 1×1 table (`Code` style, line wrapping enabled, `Kode_Program` `SEQ` identifier)
-- Cross-references for images, tables, and code blocks (`{#id}` + `@id`)
-- Bibliography & citations via `--citeproc` (`apa`, `mla`, `chicago-note`, `chicago-author-date`, `harvard`, `ieee`)
+- Cross-references for images, tables, code blocks, and numbered equations (`{#id}` / `\label{id}` + `@id`)
+- Equations: inline (`$...$`), unnumbered display (`$$...$$` in `Equation` style), and numbered display (`Equation Numbered` style with right-aligned `(chapter.n)`) formatted in `Cambria Math`
+- Bibliography & citations via `--citeproc` (`apa`, `mla`, `chicago-note`, `chicago-author-date`, `harvard`, `ieee`) with black, non-underlined `Hyperlink` styling
 - Word `updateFields` on open and style cleanup (`Normal`, `Heading 1`–`4`, and `Code` in Quick Styles Gallery)
 
 ## Things to do
 
 - Custom table column widths
 - Multiple images in one table
-- Equation with proper style
