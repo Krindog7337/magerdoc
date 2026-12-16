@@ -283,11 +283,16 @@ exit /b %errorlevel%
 
 :run_setup
 echo [1/2] Checking dependencies...
-set "SETUP_ERR=0"
+set "NEED_PANDOC=0"
+set "NEED_PYTHON=0"
+
+:setup_check
+set "NEED_PANDOC=0"
+set "NEED_PYTHON=0"
 where pandoc >nul 2>&1
 if errorlevel 1 (
   echo   MISSING: pandoc ^(^>= 3.0^) >&2
-  set "SETUP_ERR=1"
+  set "NEED_PANDOC=1"
 ) else (
   set "PVER="
   for /f "tokens=2" %%V in ('pandoc --version 2^>nul') do (
@@ -296,7 +301,7 @@ if errorlevel 1 (
   for /f "delims=." %%M in ("!PVER!") do set "PMAJOR=%%M"
   if !PMAJOR! LSS 3 (
     echo   FAIL: pandoc ^>= 3.0 required ^(found: !PVER!^) >&2
-    set "SETUP_ERR=1"
+    set "NEED_PANDOC=1"
   ) else (
     echo   OK: pandoc !PVER!
   )
@@ -317,16 +322,49 @@ if defined PY_SETUP (
   echo   OK: Python 3 ^(!PY_SETUP!^)
 ) else (
   echo   MISSING: Python 3 >&2
-  set "SETUP_ERR=1"
+  set "NEED_PYTHON=1"
 )
 
-if "%SETUP_ERR%"=="1" (
-  echo. >&2
-  echo Install missing dependencies with winget: >&2
-  echo   winget install JohnMacFarlane.Pandoc >&2
-  echo   winget install Python.Python.3.12 >&2
+if "%NEED_PANDOC%%NEED_PYTHON%"=="00" goto :setup_csl
+
+where winget >nul 2>&1
+if errorlevel 1 (
+  echo winget not found. Install Pandoc ^>= 3.0 and Python 3 manually. >&2
   exit /b 1
 )
+
+echo.
+set "ANS="
+set /p "ANS=Install missing dependencies with winget now? [y/N] "
+if /I not "%ANS%"=="y" if /I not "%ANS%"=="yes" (
+  echo Aborted. Install manually with: >&2
+  if "%NEED_PANDOC%"=="1" echo   winget install JohnMacFarlane.Pandoc >&2
+  if "%NEED_PYTHON%"=="1" echo   winget install Python.Python.3.12 >&2
+  exit /b 1
+)
+
+if "%NEED_PANDOC%"=="1" (
+  winget install --accept-package-agreements --accept-source-agreements -e --id JohnMacFarlane.Pandoc
+  if errorlevel 1 exit /b 1
+)
+if "%NEED_PYTHON%"=="1" (
+  winget install --accept-package-agreements --accept-source-agreements -e --id Python.Python.3.12
+  if errorlevel 1 exit /b 1
+)
+
+echo Refreshing PATH from Windows Registry...
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')"`) do set "PATH=%%P"
+
+set "NEED_PANDOC=0"
+set "NEED_PYTHON=0"
+where pandoc >nul 2>&1 || set "NEED_PANDOC=1"
+py -3 -c "import sys; sys.exit(0 if sys.version_info[0]==3 else 1)" >nul 2>&1 || python -c "import sys; sys.exit(0 if sys.version_info[0]==3 else 1)" >nul 2>&1 || set "NEED_PYTHON=1"
+if not "%NEED_PANDOC%%NEED_PYTHON%"=="00" (
+  echo Dependencies still not found on PATH after install. Open a new terminal and re-run --setup. >&2
+  exit /b 1
+)
+
+:setup_csl
 
 echo [2/2] Checking CSL styles in src\csl\...
 set "CSL_DIR=%SCRIPT_DIR%\src\csl"

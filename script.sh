@@ -46,49 +46,108 @@ die() {
 
 run_setup() {
   echo "[1/2] Checking dependencies..."
-  local missing=0
-  if command -v pandoc >/dev/null 2>&1; then
-    local pver pmajor
-    pver="$(pandoc --version | awk 'NR==1 {print $2}')"
-    pmajor="${pver%%.*}"
-    if [[ -n "$pmajor" && "$pmajor" =~ ^[0-9]+$ && "$pmajor" -ge 3 ]]; then
-      echo "  OK: pandoc $pver"
+  local need_pandoc=0 need_python=0 need_curl=0
+
+  check_deps() {
+    need_pandoc=0
+    need_python=0
+    need_curl=0
+    if command -v pandoc >/dev/null 2>&1; then
+      local pver pmajor
+      pver="$(pandoc --version | awk 'NR==1 {print $2}')"
+      pmajor="${pver%%.*}"
+      if [[ -n "$pmajor" && "$pmajor" =~ ^[0-9]+$ && "$pmajor" -ge 3 ]]; then
+        echo "  OK: pandoc $pver"
+      else
+        echo "  FAIL: pandoc >= 3.0 required (found: ${pver:-unknown})" >&2
+        need_pandoc=1
+      fi
     else
-      echo "  FAIL: pandoc >= 3.0 required (found: ${pver:-unknown})" >&2
-      missing=1
+      echo "  MISSING: pandoc (>= 3.0)" >&2
+      need_pandoc=1
     fi
-  else
-    echo "  MISSING: pandoc (>= 3.0)" >&2
-    missing=1
-  fi
 
-  local py=""
-  for c in python3 python; do
-    if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)" >/dev/null 2>&1; then
-      py="$c"
-      break
+    local py=""
+    for c in python3 python; do
+      if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)" >/dev/null 2>&1; then
+        py="$c"
+        break
+      fi
+    done
+    if [[ -n "$py" ]]; then
+      echo "  OK: $py ($("$py" -c 'import sys; print(".".join(map(str, sys.version_info[:3])))'))"
+    else
+      echo "  MISSING: python3" >&2
+      need_python=1
     fi
-  done
-  if [[ -n "$py" ]]; then
-    echo "  OK: $py ($("$py" -c 'import sys; print(".".join(map(str, sys.version_info[:3])))'))"
-  else
-    echo "  MISSING: python3" >&2
-    missing=1
-  fi
 
-  if [[ "$missing" -ne 0 ]]; then
-    echo "" >&2
-    echo "Install missing dependencies:" >&2
+    if command -v curl >/dev/null 2>&1; then
+      echo "  OK: curl"
+    else
+      echo "  MISSING: curl" >&2
+      need_curl=1
+    fi
+  }
+
+  check_deps
+
+  if [[ "$need_pandoc" -ne 0 || "$need_python" -ne 0 || "$need_curl" -ne 0 ]]; then
+    local pkgs=()
+    if [[ "$need_pandoc" -ne 0 ]]; then
+      if command -v pacman >/dev/null 2>&1; then
+        if command -v yay >/dev/null 2>&1 || command -v paru >/dev/null 2>&1; then
+          pkgs+=(pandoc-bin)
+        else
+          pkgs+=(pandoc-cli)
+        fi
+      else
+        pkgs+=(pandoc)
+      fi
+    fi
+    if [[ "$need_python" -ne 0 ]]; then
+      if command -v pacman >/dev/null 2>&1 || command -v brew >/dev/null 2>&1; then
+        pkgs+=(python)
+      else
+        pkgs+=(python3)
+      fi
+    fi
+    [[ "$need_curl" -ne 0 ]] && pkgs+=(curl)
+
+    local install_cmd=""
     if command -v apt >/dev/null 2>&1; then
-      echo "  sudo apt update && sudo apt install -y pandoc python3 curl" >&2
+      install_cmd="sudo apt update && sudo apt install -y ${pkgs[*]}"
     elif command -v pacman >/dev/null 2>&1; then
-      echo "  sudo pacman -S pandoc python curl" >&2
+      if command -v yay >/dev/null 2>&1; then
+        install_cmd="yay -S --noconfirm ${pkgs[*]}"
+      elif command -v paru >/dev/null 2>&1; then
+        install_cmd="paru -S --noconfirm ${pkgs[*]}"
+      else
+        install_cmd="sudo pacman -Sy --noconfirm ${pkgs[*]}"
+      fi
+    elif command -v dnf >/dev/null 2>&1; then
+      install_cmd="sudo dnf install -y ${pkgs[*]}"
     elif command -v brew >/dev/null 2>&1; then
-      echo "  brew install pandoc python curl" >&2
-    else
-      echo "  Install Pandoc >= 3.0 (https://pandoc.org/installing.html) and Python 3." >&2
+      install_cmd="brew install ${pkgs[*]}"
     fi
-    exit 1
+
+    if [[ -n "$install_cmd" ]]; then
+      echo ""
+      read -r -p "Install missing dependencies (${pkgs[*]}) now? [y/N] " ans
+      if [[ "$ans" =~ ^[Yy]$ ]]; then
+        eval "$install_cmd"
+        hash -r
+        echo "Reloaded PATH cache; re-checking dependencies..."
+        check_deps
+      else
+        die "Aborted. Run manually: $install_cmd"
+      fi
+    else
+      die "Unsupported package manager. Install Pandoc >= 3.0, Python 3, and curl manually."
+    fi
+
+    if [[ "$need_pandoc" -ne 0 || "$need_python" -ne 0 || "$need_curl" -ne 0 ]]; then
+      die "Dependencies are still missing or Pandoc is < 3.0."
+    fi
   fi
 
   echo "[2/2] Checking CSL styles in src/csl/..."
