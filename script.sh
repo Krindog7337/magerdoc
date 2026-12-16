@@ -27,10 +27,13 @@ Options:
   -f, --filter FILE        Pandoc Lua filter (default: src/filter.lua)
       --format MODE        Format mode: default | bab (default: default)
       --update-reference   Also overwrite the reference .docx with patched styles
+      --demo               Build examples/demo.md and examples/demo_bab.md
+      --setup              Check dependencies and download CSL styles into src/csl/
   -h, --help               Show this help message and exit
 
 Examples:
-  $(basename "$0")
+  $(basename "$0") --setup
+  $(basename "$0") --demo
   $(basename "$0") laporan.md
   $(basename "$0") -i laporan.md -o output/laporan_final.docx
 EOF
@@ -40,6 +43,84 @@ die() {
   echo "Error: $*" >&2
   exit 1
 }
+
+run_setup() {
+  echo "[1/2] Checking dependencies..."
+  local missing=0
+  if command -v pandoc >/dev/null 2>&1; then
+    local pver pmajor
+    pver="$(pandoc --version | awk 'NR==1 {print $2}')"
+    pmajor="${pver%%.*}"
+    if [[ -n "$pmajor" && "$pmajor" =~ ^[0-9]+$ && "$pmajor" -ge 3 ]]; then
+      echo "  OK: pandoc $pver"
+    else
+      echo "  FAIL: pandoc >= 3.0 required (found: ${pver:-unknown})" >&2
+      missing=1
+    fi
+  else
+    echo "  MISSING: pandoc (>= 3.0)" >&2
+    missing=1
+  fi
+
+  local py=""
+  for c in python3 python; do
+    if command -v "$c" >/dev/null 2>&1 && "$c" -c "import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)" >/dev/null 2>&1; then
+      py="$c"
+      break
+    fi
+  done
+  if [[ -n "$py" ]]; then
+    echo "  OK: $py ($("$py" -c 'import sys; print(".".join(map(str, sys.version_info[:3])))'))"
+  else
+    echo "  MISSING: python3" >&2
+    missing=1
+  fi
+
+  if [[ "$missing" -ne 0 ]]; then
+    echo "" >&2
+    echo "Install missing dependencies:" >&2
+    if command -v apt >/dev/null 2>&1; then
+      echo "  sudo apt update && sudo apt install -y pandoc python3 curl" >&2
+    elif command -v pacman >/dev/null 2>&1; then
+      echo "  sudo pacman -S pandoc python curl" >&2
+    elif command -v brew >/dev/null 2>&1; then
+      echo "  brew install pandoc python curl" >&2
+    else
+      echo "  Install Pandoc >= 3.0 (https://pandoc.org/installing.html) and Python 3." >&2
+    fi
+    exit 1
+  fi
+
+  echo "[2/2] Checking CSL styles in src/csl/..."
+  local csl_dir="$SCRIPT_DIR/src/csl"
+  mkdir -p -- "$csl_dir"
+  local base_url="https://raw.githubusercontent.com/citation-style-language/styles/master"
+  local pairs=(
+    "apa.csl:apa.csl"
+    "mla.csl:modern-language-association.csl"
+    "chicago-note.csl:chicago-notes-bibliography.csl"
+    "chicago-author-date.csl:chicago-author-date.csl"
+    "harvard.csl:harvard-cite-them-right.csl"
+    "ieee.csl:ieee.csl"
+  )
+  for pair in "${pairs[@]}"; do
+    local dst="${pair%%:*}"
+    local src="${pair#*:}"
+    if [[ -f "$csl_dir/$dst" ]]; then
+      echo "  OK: $dst (already present)"
+    else
+      command -v curl >/dev/null 2>&1 || die "curl is required to download $dst"
+      echo "  Downloading $dst..."
+      curl -fsSL "$base_url/$src" -o "$csl_dir/$dst"
+    fi
+  done
+  echo "Setup complete!"
+}
+
+if [[ $# -eq 0 ]]; then
+  usage
+  exit 0
+fi
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -77,6 +158,15 @@ while [[ $# -gt 0 ]]; do
     --update-reference)
       UPDATE_REF=1
       shift
+      ;;
+    --demo)
+      "$0" -i "$SCRIPT_DIR/examples/demo.md" -o "$SCRIPT_DIR/output/demo.docx"
+      "$0" -i "$SCRIPT_DIR/examples/demo_bab.md" -o "$SCRIPT_DIR/output/demo_bab.docx"
+      exit 0
+      ;;
+    --setup|--config)
+      run_setup
+      exit 0
       ;;
     -*)
       die "Unknown option: $1 (run with --help for usage)"

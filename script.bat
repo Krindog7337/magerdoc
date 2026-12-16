@@ -15,11 +15,16 @@ set "UPDATE_REF=0"
 set "FORMAT=default"
 set "FORMAT_EXPLICIT=0"
 
+if "%~1"=="" goto :show_help
+
 :parse_args
 if "%~1"=="" goto :args_done
 if /I "%~1"=="-h" goto :show_help
 if /I "%~1"=="--help" goto :show_help
 if "%~1"=="/?" goto :show_help
+if /I "%~1"=="--demo" goto :run_demo
+if /I "%~1"=="--setup" goto :run_setup
+if /I "%~1"=="--config" goto :run_setup
 
 if /I "%~1"=="-i" (
   if "%~2"=="" (
@@ -270,6 +275,87 @@ exit /b 0
 if exist "%TMP_REF%" del /f /q "%TMP_REF%" >nul 2>&1
 exit /b 1
 
+:run_demo
+call "%~f0" -i "%SCRIPT_DIR%\examples\demo.md" -o "%SCRIPT_DIR%\output\demo.docx"
+if errorlevel 1 exit /b 1
+call "%~f0" -i "%SCRIPT_DIR%\examples\demo_bab.md" -o "%SCRIPT_DIR%\output\demo_bab.docx"
+exit /b %errorlevel%
+
+:run_setup
+echo [1/2] Checking dependencies...
+set "SETUP_ERR=0"
+where pandoc >nul 2>&1
+if errorlevel 1 (
+  echo   MISSING: pandoc ^(^>= 3.0^) >&2
+  set "SETUP_ERR=1"
+) else (
+  set "PVER="
+  for /f "tokens=2" %%V in ('pandoc --version 2^>nul') do (
+    if not defined PVER set "PVER=%%V"
+  )
+  for /f "delims=." %%M in ("!PVER!") do set "PMAJOR=%%M"
+  if !PMAJOR! LSS 3 (
+    echo   FAIL: pandoc ^>= 3.0 required ^(found: !PVER!^) >&2
+    set "SETUP_ERR=1"
+  ) else (
+    echo   OK: pandoc !PVER!
+  )
+)
+
+set "PY_SETUP="
+py -3 -c "import sys; sys.exit(0 if sys.version_info[0]==3 else 1)" >nul 2>&1
+if not errorlevel 1 set "PY_SETUP=py -3"
+if not defined PY_SETUP (
+  python -c "import sys; sys.exit(0 if sys.version_info[0]==3 else 1)" >nul 2>&1
+  if not errorlevel 1 set "PY_SETUP=python"
+)
+if not defined PY_SETUP (
+  python3 -c "import sys; sys.exit(0 if sys.version_info[0]==3 else 1)" >nul 2>&1
+  if not errorlevel 1 set "PY_SETUP=python3"
+)
+if defined PY_SETUP (
+  echo   OK: Python 3 ^(!PY_SETUP!^)
+) else (
+  echo   MISSING: Python 3 >&2
+  set "SETUP_ERR=1"
+)
+
+if "%SETUP_ERR%"=="1" (
+  echo. >&2
+  echo Install missing dependencies with winget: >&2
+  echo   winget install JohnMacFarlane.Pandoc >&2
+  echo   winget install Python.Python.3.12 >&2
+  exit /b 1
+)
+
+echo [2/2] Checking CSL styles in src\csl\...
+set "CSL_DIR=%SCRIPT_DIR%\src\csl"
+if not exist "%CSL_DIR%" mkdir "%CSL_DIR%"
+set "BASE_URL=https://raw.githubusercontent.com/citation-style-language/styles/master"
+for %%P in (
+  "apa.csl:apa.csl"
+  "mla.csl:modern-language-association.csl"
+  "chicago-note.csl:chicago-notes-bibliography.csl"
+  "chicago-author-date.csl:chicago-author-date.csl"
+  "harvard.csl:harvard-cite-them-right.csl"
+  "ieee.csl:ieee.csl"
+) do (
+  for /f "tokens=1,2 delims=:" %%A in ("%%~P") do (
+    if exist "%CSL_DIR%\%%A" (
+      echo   OK: %%A ^(already present^)
+    ) else (
+      echo   Downloading %%A...
+      powershell -NoProfile -Command "Invoke-WebRequest -Uri '%BASE_URL%/%%B' -OutFile '%CSL_DIR%\%%A'"
+      if errorlevel 1 (
+        echo   FAIL: could not download %%A >&2
+        exit /b 1
+      )
+    )
+  )
+)
+echo Setup complete!
+exit /b 0
+
 :show_help
 echo Usage: %~nx0 [OPTIONS] [INPUT.md] [OUTPUT.docx]
 echo.
@@ -282,10 +368,13 @@ echo   -r, --reference FILE     Reference .docx template (default: reference.doc
 echo   -f, --filter FILE        Pandoc Lua filter (default: src\filter.lua)
 echo       --format MODE        Format mode: default ^| bab ^(default: default^)
 echo       --update-reference   Also overwrite the reference .docx with patched styles
+echo       --demo               Build examples\demo.md and examples\demo_bab.md
+echo       --setup              Check dependencies and download CSL styles into src\csl\
 echo   -h, --help               Show this help message and exit
 echo.
 echo Examples:
-echo   %~nx0
+echo   %~nx0 --setup
+echo   %~nx0 --demo
 echo   %~nx0 laporan.md
 echo   %~nx0 -i laporan.md -o output\laporan_final.docx
 exit /b 0

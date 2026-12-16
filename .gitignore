@@ -5,3 +5,4 @@ header.yaml
 reference.docx
 *.tmp
 __pycache__/
+src/csl/
