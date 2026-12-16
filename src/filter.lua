@@ -349,7 +349,7 @@ local function cover_blocks(meta)
 end
 
 local function front_list_block(title, instr)
-  return raw('<w:p><w:pPr><w:pStyle w:val="Heading1Unnumbered"/></w:pPr><w:r><w:t>' .. esc(title) .. '</w:t></w:r></w:p>'
+  return raw('<w:p><w:pPr><w:pStyle w:val="Heading1UnnumberedCenter"/></w:pPr><w:r><w:t>' .. esc(title) .. '</w:t></w:r></w:p>'
     .. '<w:p><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>'
     .. '<w:r><w:instrText xml:space="preserve"> ' .. instr .. ' </w:instrText></w:r>'
     .. '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'

@@ -1,3 +1,7 @@
 output/
 control.docx
 .~lock.*
+header.yaml
+reference.docx
+*.tmp
+__pycache__/

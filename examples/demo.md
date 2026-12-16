@@ -30,11 +30,11 @@ Anak pertama harus berdekatan dengan induk mereka agar bisa menjadi panutan bagi
 
 Kembali pada penjelasan awal bahwa selain anak pertama, anak kedua dan seterusnya harus memberikan ruang satu baris. Selanjutnya, contoh penyisipan gambar dapat dilihat sebagai berikut.
 
-![Judul Gambar](assets/example/image_example_h.png){#fig:ex1}
+![Judul Gambar](null){#fig:ex1}
 
 @fig:ex1 merupakan contoh penyisipan gambar. Gambar dibungkus dengan 1 cell table melalui menu insert table. Selanjutnya diberi insert caption pada menu references dan penjelasan gambar di bawahnya.
 
-![Judul Gambar](assets/example/image_example_v.png){#fig:ex2}
+![Judul Gambar](image_example_v.png){#fig:ex2}
 
 Gambar di atas merupakan contoh penyisipan gambar. Gambar dibungkus dengan 1 cell table melalui menu insert table. Selanjutnya diberi insert caption pada menu references dan penjelasan gambar di bawahnya.
 

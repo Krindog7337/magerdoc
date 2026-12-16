@@ -66,36 +66,36 @@ cd penda-unud-generator
 
 ```bash
 chmod +x script.sh
-./script.sh -i demo.md -o output/demo.docx
-./script.sh --format bab -i demo_bab.md -o output/demo_bab.docx
+./script.sh -i examples/demo.md -o output/demo.docx
+./script.sh --format bab -i examples/demo_bab.md -o output/demo_bab.docx
 ```
 
 ### Windows
 
 ```bat
-script.bat -i demo.md -o output\demo.docx
-script.bat --format bab -i demo_bab.md -o output\demo_bab.docx
+script.bat -i examples\demo.md -o output\demo.docx
+script.bat --format bab -i examples\demo_bab.md -o output\demo_bab.docx
 ```
 
 ### Options
 
 | Option               | Description                                                                     |
 | -------------------- | ------------------------------------------------------------------------------- |
-| `-i`, `--input`      | Input Markdown file (default: `demo.md`)                                        |
+| `-i`, `--input`      | Input Markdown file (default: `examples/demo.md`)                               |
 | `-o`, `--output`     | Output `.docx` file (default: `output/<input_name>.docx`)                       |
 | `-r`, `--reference`  | Reference `.docx` template (default: `reference.docx`, auto-created if missing) |
-| `-f`, `--filter`     | Pandoc Lua filter (default: `filter.lua`)                                       |
+| `-f`, `--filter`     | Pandoc Lua filter (default: `src/filter.lua`)                                   |
 | `--format`           | Format mode: `default` or `bab` (default: `default`)                            |
 | `--update-reference` | Also save the patched `reference.docx`                                          |
 | `-h`, `--help`       | Show help message                                                               |
 
 ### External YAML Header
 
-Instead of writing all metadata in every Markdown file, you can reference a YAML file (see `header.example.yaml`) in your frontmatter:
+Instead of writing all metadata in every Markdown file, you can reference a YAML file (see `examples/header.example.yaml`) in your frontmatter:
 
 ```yaml
 ---
-header: header.example.yaml
+header: examples/header.example.yaml
 ---
 ```
 
@@ -108,7 +108,7 @@ Tag any captioned image, table, or code block with an ID (`{#...}` — any ID na
 ````markdown
 Lihat @fig:topologi, @tbl:hasil, dan @lst:luas.
 
-![Topologi Jaringan](assets/picture_placeholder.png){#fig:topologi}
+![Topologi Jaringan](examples/picture_placeholder.png){#fig:topologi}
 
 : Hasil pengujian sistem {#tbl:hasil}
 
@@ -125,11 +125,11 @@ The filter wraps the caption label + number in a Word bookmark and turns `@id` i
 
 ### Bibliography & Citations
 
-Add `bibliography:` and `citation_style:` in your YAML frontmatter (or `header.example.yaml`):
+Add `bibliography:` and `citation_style:` in your YAML frontmatter (or `examples/header.example.yaml`):
 
 ```yaml
 ---
-bibliography: bibliography.bib
+bibliography: examples/example_bib.bib
 citation_style: apa   # apa | mla | chicago-note | chicago-author-date | harvard | ieee
 ---
 ```
@@ -146,7 +146,7 @@ Menurut @pratiwi_campur_2026, alih kode sering terjadi [@gloria_wiryajaya_perges
 ```
 
 - **Syncing**: Pandoc `--citeproc` generates both in-text citations and the bibliography from the same `.bib` + `.csl` source—only cited entries appear (unless `nocite: "@*"` is set), and re-running the script updates numbering/sorting automatically.
-- **Supported styles** (bundled in `csl/`): `apa`, `mla`, `chicago-note` (Notes-Bibliography), `chicago-author-date`, `harvard`, `ieee` (or set `csl: path/to/custom.csl`).
+- **Supported styles** (bundled in `src/csl/`): `apa`, `mla`, `chicago-note` (Notes-Bibliography), `chicago-author-date`, `harvard`, `ieee` (or set `csl: path/to/custom.csl`).
 - Citation and bibliography links keep `Hyperlink` black without underline.
 
 ### Equations

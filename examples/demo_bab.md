@@ -5,17 +5,17 @@ daftar_isi: true
 daftar_gambar: true
 daftar_tabel: true
 daftar_kode: true
-# bibliography: assets/example/example_bib.bib
+# bibliography: example_bib.bib
 # citation_style: apa
 ---
 
-# KATA PENGANTAR {- .center}
+# KATA PENGANTAR
 
 Puji syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa karena atas rahmat dan karunia-Nya, laporan ini dapat diselesaikan dengan baik dan tepat waktu. Penulis juga mengucapkan terima kasih kepada dosen pembimbing serta seluruh pihak yang telah membantu penyusunan laporan ini, dan pada dokumen Markdown bagian ini ditulis dengan `# KATA PENGANTAR {- .center}` agar tidak bernomor serta rata tengah.
 
 Dalam mengetik isi paragraf di file `.md`, penulis cukup memisahkan setiap paragraf dengan satu baris kosong (`Enter` dua kali) tanpa menambahkan `Tab` ataupun spasi manual di awal baris. Sistem akan otomatis menerapkan gaya `Normal` berupa font Times New Roman 12pt, spasi 1,5, rata kiri-kanan (_justify_), serta indentasi baris pertama sebesar 1,5 cm.
 
-# ABSTRAK {- .center}
+# ABSTRAK
 
 Laporan ini merupakan contoh penerapan sistem konversi Markdown ke Word (`.docx`) sesuai format penulisan tugas dan laporan akademik di Program Studi Sarjana Teknologi Informasi, Universitas Udayana. Seluruh bagian awal sebelum bab pertama, seperti Kata Pengantar, Abstrak, Daftar Isi, Daftar Gambar, Daftar Tabel, dan Daftar Kode Program, ditempatkan otomatis pada bagian penomoran halaman Romawi kecil (`i`, `ii`, `iii`, dan seterusnya).
 
@@ -47,7 +47,7 @@ Apabila pembahasan membutuhkan rincian lebih dalam hingga empat tingkat, penulis
 
 Sebelum menyisipkan gambar, tabel, maupun kode program, berikan terlebih dahulu paragraf pengantar singkat agar pembaca memahami konteks elemen tersebut. Pada bagian ini, penyisipan gambar cukup ditulis dengan sintaks Markdown `![Judul Gambar](path){#id}` pada baris tersendiri, maka filter akan membungkus gambar ke dalam tabel satu sel rata tengah serta memberi jarak satu baris di atasnya. Contoh hasil penyisipan gambar yang dirujuk secara otomatis dapat dilihat pada @fig:arsitektur.
 
-![Arsitektur Sistem](assets/picture_placeholder.png){#fig:arsitektur}
+![Arsitektur Sistem](picture_placeholder.png){#fig:arsitektur}
 
 @fig:arsitektur merupakan contoh penyisipan gambar yang dirujuk menggunakan `@fig:arsitektur` di dalam teks tanpa mengetik nomor `Gambar 2.1` secara manual. Untuk gambar berorientasi vertikal atau sangat tinggi, filter otomatis membatasi tinggi maksimalnya agar gambar beserta _caption_ di bawahnya tetap muat dalam satu halaman. Pastikan baris `![...](...)` dipisahkan satu baris kosong dari paragraf sebelum dan sesudahnya agar dikenali sebagai gambar blok, bukan gambar _inline_.
 

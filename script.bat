@@ -8,9 +8,9 @@ set "INPUT="
 set "OUTPUT="
 set "REF_DOC=%SCRIPT_DIR%\reference.docx"
 set "REF_EXPLICIT=0"
-set "LUA_FILTER=%SCRIPT_DIR%\filter.lua"
-set "REF_SCRIPT=%SCRIPT_DIR%\reference_format.py"
-set "POST_SCRIPT=%SCRIPT_DIR%\postprocess.py"
+set "LUA_FILTER=%SCRIPT_DIR%\src\filter.lua"
+set "REF_SCRIPT=%SCRIPT_DIR%\src\reference_format.py"
+set "POST_SCRIPT=%SCRIPT_DIR%\src\postprocess.py"
 set "UPDATE_REF=0"
 set "FORMAT=default"
 
@@ -188,7 +188,7 @@ if errorlevel 1 (
 rem ------------------------------------------------------------------
 rem Resolve defaults and validate files
 rem ------------------------------------------------------------------
-if not defined INPUT set "INPUT=%SCRIPT_DIR%\demo.md"
+if not defined INPUT set "INPUT=%SCRIPT_DIR%\examples\demo.md"
 
 if not exist "%INPUT%" (
   echo Error: Input file not found: %INPUT% >&2
@@ -245,7 +245,7 @@ set "HIGHLIGHT_FLAG=--no-highlight"
 pandoc --help | findstr /C:"--syntax-highlighting" >nul 2>&1
 if not errorlevel 1 set "HIGHLIGHT_FLAG=--syntax-highlighting=none"
 
-set "RESOURCE_PATH=%INPUT_DIR%;%SCRIPT_DIR%;%SCRIPT_DIR%\assets"
+set "RESOURCE_PATH=%INPUT_DIR%;%SCRIPT_DIR%;%SCRIPT_DIR%\assets;%SCRIPT_DIR%\examples"
 
 echo [2/3] Converting Markdown to DOCX...
 pandoc "%INPUT%" --reference-doc="%TMP_REF%" --lua-filter="%LUA_FILTER%" --citeproc --resource-path="%RESOURCE_PATH%" -M "format=%FORMAT%" %HIGHLIGHT_FLAG% -o "%OUTPUT%"
@@ -269,10 +269,10 @@ echo.
 echo Convert a Markdown file to a formatted Word (.docx) document.
 echo.
 echo Options:
-echo   -i, --input FILE         Input Markdown file (default: demo.md)
+echo   -i, --input FILE         Input Markdown file (default: examples\demo.md)
 echo   -o, --output FILE        Output .docx file (default: output\^<input_name^>.docx)
 echo   -r, --reference FILE     Reference .docx template (default: reference.docx)
-echo   -f, --filter FILE        Pandoc Lua filter (default: filter.lua)
+echo   -f, --filter FILE        Pandoc Lua filter (default: src\filter.lua)
 echo       --format MODE        Format mode: default ^| bab ^(default: default^)
 echo       --update-reference   Also overwrite the reference .docx with patched styles
 echo   -h, --help               Show this help message and exit

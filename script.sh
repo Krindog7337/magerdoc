@@ -7,9 +7,9 @@ INPUT=""
 OUTPUT=""
 REF_DOC="$SCRIPT_DIR/reference.docx"
 REF_EXPLICIT=0
-LUA_FILTER="$SCRIPT_DIR/filter.lua"
-REF_SCRIPT="$SCRIPT_DIR/reference_format.py"
-POST_SCRIPT="$SCRIPT_DIR/postprocess.py"
+LUA_FILTER="$SCRIPT_DIR/src/filter.lua"
+REF_SCRIPT="$SCRIPT_DIR/src/reference_format.py"
+POST_SCRIPT="$SCRIPT_DIR/src/postprocess.py"
 UPDATE_REF=0
 FORMAT="default"
 
@@ -20,10 +20,10 @@ Usage: $(basename "$0") [OPTIONS] [INPUT.md] [OUTPUT.docx]
 Convert a Markdown file to a formatted Word (.docx) document.
 
 Options:
-  -i, --input FILE         Input Markdown file (default: demo.md)
+  -i, --input FILE         Input Markdown file (default: examples/demo.md)
   -o, --output FILE        Output .docx file (default: output/<input_name>.docx)
   -r, --reference FILE     Reference .docx template (default: reference.docx)
-  -f, --filter FILE        Pandoc Lua filter (default: filter.lua)
+  -f, --filter FILE        Pandoc Lua filter (default: src/filter.lua)
       --format MODE        Format mode: default | bab (default: default)
       --update-reference   Also overwrite the reference .docx with patched styles
   -h, --help               Show this help message and exit
@@ -127,7 +127,7 @@ fi
 # Resolve defaults & validate input files
 # ------------------------------------------------------------------
 if [[ -z "$INPUT" ]]; then
-  INPUT="$SCRIPT_DIR/demo.md"
+  INPUT="$SCRIPT_DIR/examples/demo.md"
 fi
 
 [[ -f "$INPUT" ]] || die "Input file not found: $INPUT"
@@ -168,7 +168,7 @@ if pandoc --help | grep -q -- '--syntax-highlighting'; then
 fi
 
 INPUT_DIR="$(cd -- "$(dirname -- "$INPUT")" && pwd)"
-RESOURCE_PATH="$INPUT_DIR:$SCRIPT_DIR:$SCRIPT_DIR/assets"
+RESOURCE_PATH="$INPUT_DIR:$SCRIPT_DIR:$SCRIPT_DIR/assets:$SCRIPT_DIR/examples"
 
 echo "[2/3] Converting Markdown to DOCX..."
 pandoc "$INPUT" \
