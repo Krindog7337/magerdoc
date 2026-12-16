@@ -79,6 +79,10 @@ NEW_STYLES = {
     # alignment variants of the unnumbered heading: `# DAFTAR PUSTAKA {- .center}` / `{- .left}`
     "Heading1UnnumberedCenter": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="Heading1UnnumberedCenter"><w:name w:val="Heading 1 Unnumbered Center"/><w:basedOn w:val="Heading1Unnumbered"/><w:next w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
 <w:pPr><w:jc w:val="center"/></w:pPr></w:style>""",
+    "Equation": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="Equation"><w:name w:val="Equation"/><w:basedOn w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/>
+<w:pPr><w:spacing w:before="120" w:after="120" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="center"/></w:pPr></w:style>""",
+    "EquationNumbered": """<w:style w:type="paragraph" w:customStyle="1" w:styleId="EquationNumbered"><w:name w:val="Equation Numbered"/><w:basedOn w:val="Equation"/><w:uiPriority w:val="99"/><w:semiHidden/>
+<w:pPr><w:tabs><w:tab w:val="center" w:pos="3969"/><w:tab w:val="right" w:pos="7937"/></w:tabs><w:jc w:val="left"/></w:pPr></w:style>""",
     # real TABLE style (the old "Table" in the reference was a paragraph style): black single borders
     "Table": f"""<w:style w:type="table" w:customStyle="1" w:styleId="Table"><w:name w:val="Table"/><w:basedOn w:val="TableNormal"/><w:uiPriority w:val="59"/>
 <w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>{BORDER("top")}{BORDER("left")}{BORDER("bottom")}{BORDER("right")}{BORDER("insideH")}{BORDER("insideV")}</w:tblBorders>

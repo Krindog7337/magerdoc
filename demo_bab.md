@@ -66,6 +66,18 @@ int main() {
 
 @lst:main menunjukkan kode program dengan gaya `Code` (Courier New 10pt, spasi 1.0) dan penomoran `Kode_Program`.
 
+Berikut adalah contoh equation pada dokumen yang dirujuk melalui @eq:persamaan.
+
+$$a^2 + b^2 = c^2 \label{eq:persamaan}$$
+
+Persamaan di atas merupakan persamaan teori pitagoras, dimana $a$ merupakan sisi depan, $b$ merupakan sisi samping, dan $c$ merupakan sisi miring.
+
+Berikut adalah contoh equation pada dokumen yang tidak dirujuk.
+
+$$f(x) = f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^2 + \frac{f'''(a)}{3!}(x - a)^3 + \cdots$$
+
+Persamaan di atas merupakan persamaan deret taylor matematika dengan gaya $Equation$.
+
 # DAFTAR PUSTAKA {- .center}
 
 ::: {#refs}

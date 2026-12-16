@@ -90,6 +90,19 @@ def patch_document_sections(doc_xml: str, footer_rid: str) -> str:
     return "".join(parts)
 
 
+MATH_RPR = '<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/></w:rPr>'
+
+
+def patch_math_fonts(doc_xml: str) -> str:
+    def fix_mr(m):
+        mr = m.group(0)
+        if "<w:rPr" in mr:
+            return mr
+        return mr.replace("<m:t", MATH_RPR + "<m:t", 1)
+
+    return re.sub(r"<m:r>.*?</m:r>", fix_mr, doc_xml, flags=re.S)
+
+
 def patch_table_cantsplit(doc_xml: str) -> str:
     def fix_tbl(m):
         tbl = m.group(0)
@@ -166,6 +179,7 @@ def main() -> None:
 
         doc_xml_raw = zin.read("word/document.xml").decode("utf8")
         doc_xml_patched = patch_table_cantsplit(patch_document_sections(doc_xml_raw, footer_rid))
+        doc_xml_patched = patch_math_fonts(doc_xml_patched)
         doc_xml_patched = re.sub(
             r'<w:pStyle w:val="(?:FirstParagraph|BodyText)"\s*/>',
             '<w:pStyle w:val="Normal"/>',

@@ -182,6 +182,65 @@ local function make_bm_name(id)
   return ("_Ref_" .. id:gsub("[^%w_]", "_")):sub(1, 40)
 end
 
+local function normal_text(t)
+  return ('<w:r><w:t xml:space="preserve">%s</w:t></w:r>'):format(t)
+end
+
+local function normal_field(instr, cached)
+  return ('<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+    .. '<w:r><w:instrText xml:space="preserve"> %s </w:instrText></w:r>'
+    .. '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+    .. '<w:r><w:t>%s</w:t></w:r>'
+    .. '<w:r><w:fldChar w:fldCharType="end"/></w:r>'):format(instr, cached)
+end
+
+local function equation_block(math_text, chapter, n, bm_id, bm_name)
+  if not n then
+    return pandoc.Div({ pandoc.Para({ pandoc.Math(pandoc.DisplayMath, math_text) }) },
+                      pandoc.Attr("", {}, { ["custom-style"] = "Equation" }))
+  end
+  local num = normal_text("(")
+    .. normal_field([[STYLEREF 1 \s]], tostring(chapter))
+    .. normal_text(".")
+    .. normal_field([[SEQ Persamaan \* ARABIC \s 1]], tostring(n))
+    .. normal_text(")")
+  if bm_id and bm_name then
+    num = ('<w:bookmarkStart w:id="%d" w:name="%s"/>'):format(bm_id, bm_name)
+      .. num
+      .. ('<w:bookmarkEnd w:id="%d"/>'):format(bm_id)
+  end
+  local content = {
+    pandoc.RawInline("openxml", "<w:r><w:tab/></w:r>"),
+    pandoc.Math(pandoc.InlineMath, math_text),
+    pandoc.RawInline("openxml", "<w:r><w:tab/></w:r>" .. num),
+  }
+  return pandoc.Div({ pandoc.Para(content) }, pandoc.Attr("", {}, { ["custom-style"] = "Equation Numbered" }))
+end
+
+local function extract_display_math(inlines)
+  local math_el, ref_id = nil, nil
+  for _, item in ipairs(inlines) do
+    if item.t == "Math" and item.mathtype == "DisplayMath" then
+      if math_el ~= nil then return nil end
+      math_el = item
+    elseif item.t == "Str" and math_el ~= nil and not ref_id and item.text:match("^%{#[^%s}]+%}$") then
+      ref_id = item.text:match("^%{#([^%s}]+)%}$")
+    elseif item.t ~= "Space" and item.t ~= "SoftBreak" and item.t ~= "LineBreak" then
+      return nil
+    end
+  end
+  if not math_el then return nil end
+  local text = math_el.text
+  if not ref_id then
+    local lbl = text:match("\\label%{([^%s}]+)%}")
+    if lbl then
+      ref_id = lbl
+      text = text:gsub("%s*\\label%{[^%s}]+%}%s*", " "):gsub("^%s+", ""):gsub("%s+$", "")
+    end
+  end
+  return text, ref_id
+end
+
 -- "Gambar {STYLEREF 1 \s}.{SEQ Gambar \* ARABIC \s 1} Title"
 local function caption_block(kind, inlines, chapter, n, style, bm_id, bm_name)
   local lab = LABEL[kind]
@@ -516,6 +575,19 @@ function Pandoc(doc)
       push(make_1x1_table({ blk }))
       if cap and cap ~= "" then
         add_caption("code", { pandoc.Str(cap) }, "Caption", ref_id)
+      end
+
+    elseif blk.t == "Para" and extract_display_math(blk.content) then
+      local math_text, ref_id = extract_display_math(blk.content)
+      if ref_id then
+        local n = nxt("equation")
+        bm_counter = bm_counter + 1
+        local bm_id = bm_counter
+        local bm_name = make_bm_name(ref_id)
+        refs[ref_id] = { bm = bm_name, label = "(" .. tostring(chapter) .. "." .. tostring(n) .. ")" }
+        push(equation_block(math_text, chapter, n, bm_id, bm_name))
+      else
+        push(equation_block(math_text))
       end
 
     elseif blk.t == "Para" and extract_single_image(blk.content) then
