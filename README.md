@@ -1,6 +1,6 @@
 # magerdoc
 
-**magerdoc** (from Indonesian *"mager"* — too lazy — + *"doc"*) converts Markdown documents with Pandoc-style YAML metadata into properly formatted Word (`.docx`) academic reports, so you can focus on writing instead of fighting Word formatting. The default layout and formatting rules are based on the report format used by the **Department of Information Technology (TI), Faculty of Engineering (FT), Udayana University**.
+**magerdoc** (from Indonesian _"mager"_ — too lazy — + _"doc"_) converts Markdown documents with Pandoc-style YAML metadata into properly formatted Word (`.docx`) academic reports, so you can focus on writing instead of fighting Word formatting. The default layout and formatting rules are based on the report format used by the **Department of Information Technology (TI), Faculty of Engineering (FT), Udayana University**.
 
 ## Features
 
@@ -75,7 +75,7 @@ chmod +x magerdoc.sh
 On Windows:
 
 ```bat
-magerdoc.bat --setup
+.\magerdoc.bat --setup
 ```
 
 ## Usage
@@ -95,26 +95,26 @@ magerdoc.bat --setup
 
 ```bat
 :: Build both demos (examples\demo.md and examples\demo_bab.md)
-magerdoc.bat --demo
+.\magerdoc.bat --demo
 
 :: Build a custom Markdown file
-magerdoc.bat -i examples\demo.md -o output\demo.docx
-magerdoc.bat --format bab -i examples\demo_bab.md -o output\demo_bab.docx
+.\magerdoc.bat -i examples\demo.md -o output\demo.docx
+.\magerdoc.bat --format bab -i examples\demo_bab.md -o output\demo_bab.docx
 ```
 
 ### Options
 
-| Option               | Description                                                                     |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `-i`, `--input`      | Input Markdown file (default: `examples/demo.md`)                               |
-| `-o`, `--output`     | Output `.docx` file (default: `output/<input_name>.docx`)                       |
-| `-r`, `--reference`  | Reference `.docx` template (default: `reference.docx`, auto-created if missing) |
-| `-f`, `--filter`     | Pandoc Lua filter (default: `src/filter.lua`)                                   |
-| `--format`           | Format mode: `default` or `bab` (auto-detected from YAML `format:` if omitted)  |
-| `--update-reference` | Also save the patched `reference.docx`                                          |
-| `--demo`             | Build `examples/demo.md` and `examples/demo_bab.md` into `output/`              |
-| `--setup`, `--config`| Check/install dependencies and download CSL styles into `src/csl/`              |
-| `-h`, `--help`       | Show help message                                                               |
+| Option                | Description                                                                     |
+| --------------------- | ------------------------------------------------------------------------------- |
+| `-i`, `--input`       | Input Markdown file (default: `examples/demo.md`)                               |
+| `-o`, `--output`      | Output `.docx` file (default: `output/<input_name>.docx`)                       |
+| `-r`, `--reference`   | Reference `.docx` template (default: `reference.docx`, auto-created if missing) |
+| `-f`, `--filter`      | Pandoc Lua filter (default: `src/filter.lua`)                                   |
+| `--format`            | Format mode: `default` or `bab` (auto-detected from YAML `format:` if omitted)  |
+| `--update-reference`  | Also save the patched `reference.docx`                                          |
+| `--demo`              | Build `examples/demo.md` and `examples/demo_bab.md` into `output/`              |
+| `--setup`, `--config` | Check/install dependencies and download CSL styles into `src/csl/`              |
+| `-h`, `--help`        | Show help message                                                               |
 
 ### Project Structure
 
@@ -162,9 +162,9 @@ Lihat @fig:diagram-h, @tbl:pengujian, @lst:main, dan @eq:persamaan.
 
 : Hasil pengujian sistem {#tbl:pengujian}
 
-| No | Kolom 1 |
-| -- | ------- |
-| 1  | Isi     |
+| No  | Kolom 1 |
+| --- | ------- |
+| 1   | Isi     |
 
 ```c {caption="Program Hitung Luas" #lst:main}
 int main() { return 0; }
@@ -180,7 +180,7 @@ Add `bibliography:` and `citation_style:` in your YAML frontmatter (or `examples
 ```yaml
 ---
 bibliography: example_bib.bib
-citation_style: apa   # apa | mla | chicago-note | chicago-author-date | harvard | ieee
+citation_style: apa # apa | mla | chicago-note | chicago-author-date | harvard | ieee
 ---
 ```
 
@@ -240,4 +240,4 @@ $$a^2 + b^2 = c^2$$ {#eq:persamaan2}
 
 Licensed under the [GNU General Public License v3.0](LICENSE). The GPLv3 license applies to the **magerdoc** scripts and filter—not to your Markdown content or generated `.docx` documents.
 
-*(Note: CSL citation styles downloaded via `--setup` into `src/csl/` are licensed by Citation Style Language under CC BY-SA 3.0.)*
+_(Note: CSL citation styles downloaded via `--setup` into `src/csl/` are licensed by Citation Style Language under CC BY-SA 3.0.)_
